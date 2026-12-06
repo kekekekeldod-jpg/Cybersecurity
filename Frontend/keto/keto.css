@@ -630,6 +630,96 @@ header h2{
   color: rgb(11, 101, 47);
 }
 
+/* ================= Neue Hoffnung ================= */
+.neueHoffnung {
+  display: block;
+  justify-content: center;
+  align-items: center;
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 4rem);
+}
+
+.neueHoffnungWrapper{
+  margin-top: 0;
+  display: block;
+  text-align: center;
+  max-width: 1000px;
+   background: linear-gradient(
+    135deg,
+    #071510,
+    #123629,
+    #0b201c,
+    #101a17
+  );
+  padding: clamp(0.8rem, 3vw, 1.2rem);
+  border: 3px solid black;
+  border-radius: 10px;
+  box-shadow:
+    0 0 25px rgba(231, 202, 115, 0.15),
+    inset 0 0 30px rgba(119, 245, 175, 0.05);
+  transition: box-shadow 0.4s ease;
+}
+
+.neueHoffnungWrapper:hover {
+  box-shadow:
+    0 0 35px rgba(231, 202, 115, 0.3),
+    inset 0 0 30px rgba(119, 245, 175, 0.1);
+}
+
+.neueHoffnungWrapper h2 {
+  font-size: clamp(1.2rem, 4vw, 3rem);
+  font-weight: 900;
+  color: #e7ca73;
+  text-decoration: underline;
+  text-shadow: 0 0 15px rgba(231, 202, 115, 0.4);
+}
+
+.neueHoffnungWrapper h3 {
+  font-size: clamp(1.4rem, 5vw, 3.6rem);
+  font-weight: 900;
+  font-family:'Gill Sans', 'Gill'; 
+  margin-bottom: 15px;
+  width: 100%;
+  color: #77f5af;
+  text-decoration: underline;
+  animation: neueHoffnungs 4s ease-in-out infinite;
+}
+
+
+@keyframes neueHoffnungs {
+  0%, 100% {
+    color: #77f5af;
+    text-shadow: 0 0 10px rgba(119, 245, 175, 0.3);
+  }
+
+  50% {
+    color: #e7ca73;
+    text-shadow: 0 0 25px rgba(106, 33, 30, 0.7);
+  }
+}
+
+.neueHoffnungWrapper p {
+  font-size: clamp(0.8rem, 2vw, 1.5em);
+  color: #463ea1;
+  margin-bottom: 25px;
+}
+
+.neueHoffnungWrapper p:last-child {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neueHoffnungWrapper h3 {
+    animation: none;
+  }
+
+  .neueHoffnungWrapper {
+    transition: none;
+  }
+}
+
+
 /* ================= SECTIONS-Footer ================= */
 
 footer{
@@ -844,4 +934,16 @@ footer{
  font-size: 12px;
 }
 
+}
+
+/* ================= Absatzabstände ================= */
+.ketoOneWrapper p + p,
+.ketoPlanWrapper p + p,
+.ketoTrainingWrapper p + p,
+.ketoExplanationWrapper p + p,
+.ketoTrackerWrapper p + p,
+.aktuellGewichtWrapper p + p,
+.aktuellGewichtZweiWrapper p + p,
+.keinSixpackWrapper p + p {
+  margin-top: 25px;
 }
