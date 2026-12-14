@@ -347,10 +347,11 @@ END OF UPDATE
 ============================================================
 -->
 
-  <!--Der Anfang vom Head-Bereich-->
+ <!--Der Anfang vom Head-Bereich-->
 <head>
   <!-- Meta-Tags für Suchmaschinen und Webdienste -->
   <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
   <!-- Cybersecurity -->
@@ -360,7 +361,7 @@ END OF UPDATE
   <link rel="icon" type="image/png" href="bilder/anonym.png">
   
   <!-- CSS-Datei -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
   
   <!-- Javascript-Dateien -->
   <script src="js-funktione/email.min.js"></script>
@@ -376,7 +377,10 @@ END OF UPDATE
 
   <!--Google-fonts-->
   <link rel="stylesheet" href="./google-fonts/permanent-marker.css">
+  <link rel="stylesheet" href="./google-fonts/permanent-marker1.css">
   <link rel="stylesheet" href="./google-fonts/jersey-15.css">
+  <link rel="stylesheet" href="./google-fonts/Berkshire.css">
+  <link rel="stylesheet" href="./google-fonts/Nosifer.css">
   <link rel="stylesheet" href="./google-fonts/Coiner.css">
 
 </head>
@@ -386,14 +390,14 @@ END OF UPDATE
 <body>
 
   <!-- Cursor Lighter -->
-  <div class="cursor-light" aria-hidden="true"></div>
+  <div class="cursor-light"></div>
 
  <header>
   <a href="#" class="logo">K-379</a>
 
   <nav>
     <!-- Drawer / Seitenmenü -->
-    <div class="navmenu" id="site-drawer">
+    <div class="navmenu" id="site-drawer" aria-hidden="true">
       <div class="aboveheader">
         <p>Menü</p>
       </div>
@@ -436,13 +440,14 @@ END OF UPDATE
       type="button"
       class="hamburger-effekt"
       aria-label="Menü öffnen"
+      aria-expanded="false"
       aria-controls="site-drawer"
     >
-      <span class="menu-leiste" aria-hidden="true">
+      <div class="menu-leiste">
         <span></span>
         <span></span>
         <span></span>
-      </span> 
+      </div> 
     </button>
   </div>
 </header>
@@ -450,8 +455,8 @@ END OF UPDATE
 <!-- Das Ende vom Header-Bereich -->
 
   <!-- Scroll Effekt -->
-  <div id="scrolling" aria-hidden="true"></div>
-  <div id="scrolling-path" aria-hidden="true"></div>
+  <div id="scrolling"></div>
+  <div id="scrolling-path"></div>
   <!-- Ende vom Scroll Effekt -->
   
  <!--========== Start ============-->
@@ -461,15 +466,15 @@ END OF UPDATE
       </span>
       <h5># Kali Linux</h5>
       <h1>Software-</h1>
-      <p class="p1">Hier hast du die Möglichkeit, deine Informatik- und Programmierkenntnisse im Bereich Softwareentwicklung zu erweitern und dich mir anzuschließen, um gemeinsam eine sichere digitale Zukunft zu gestalten. Wenn du dich über den Register-Button einloggst, erhältst du außerdem Zugriff auf ein zweites, von mir selbst programmiertes Spiel. Klickst du auf „Video sehen“, kannst du sehen, wie ich diese Seite entwickelt habe. Hier findest du übrigens den gesamten Code der Webseite als Open-Source auf Github: <a href="https://github.com/kekekekeldod-jpg/Cybersecurity.git">FULL-CODE</a></p>
-
+      <p class="p1">Hier hast du die Möglichkeit, deine Informatik- und Programmierkenntnisse im Bereich Softwareentwicklung zu erweitern und dich mir anzuschließen, um gemeinsam eine sichere digitale Zukunft zu gestalten. Wenn du dich über den Register-Button einloggst, erhältst du außerdem Zugriff auf ein zweites, von mir selbst programmiertes Spiel. Klickst du auf das Video unten, kannst du sehen, wie ich diese Seite entwickelt habe. Hier findest du übrigens den gesamten Code der Webseite als Open-Source auf Github: <a href="https://github.com/kekekekeldod-jpg/Cybersecurity.git">FULL-CODE</a></p>
+      <p class="p2">Hier hast du die Möglichkeit, deine Informatik- und Programmierkenntnisse im Bereich Softwareentwicklung zu vertiefen und dich mir anzuschließen, um gemeinsam eine sichere digitale Zukunft zu gestalten. Wenn du dich über den Register-Button einloggst, erhältst du außerdem Zugriff auf ein zweites, von mir selbst programmiertes Spiel. Klicke bitte auf die Balken in der oberen rechten Ecke der Menüleiste, um das Video zu sehen, in dem ich zeige, wie ich diese Seite programmiert habe. Hier findest du übrigens den gesamten Code der Webseite als Open-Source auf Github: <a href="https://github.com/kekekekeldod-jpg/Cybersecurity.git">FULL-CODE</a></p>
       <div class="start-btn">
         <a href="#sicher" class="btn2">Lies mehr<i class="fa-solid fa-arrow-right"></i></a>
         <a href="https://go.screenpal.com/watch/cZfr25VMhhJ" class="btn2">Video sehen<i class="fa-solid fa-play"></i></a>
       </div>
     </div>
     <div class="cyber-r">
-      <img class="cyber" src="bilder/hacker.png" alt="Cybersecurity-Illustration" width="960" height="960">
+      <img class="cyber" src="bilder/hacker.png" alt="cyber">
     </div>
   </section>
  <!--========== Ende von Start ============-->
@@ -485,17 +490,17 @@ END OF UPDATE
       <div class="row1">
         <div class="box1" data-aos="fade-up" data-aos-delay="100">
        <div class="icon"><i class="fa-solid fa-shield-halved"></i></div>
-      <h3>Sicherung</h3>
+      <h1>Sicherung</h1>
       <p>• Regelmäßige Backups sind entscheidend, um Datenverlust durch Hardwarefehler, Ransomware oder andere Katastrophen zu vermeiden. Backup-Daten sollten an einem sicheren Ort aufbewahrt werden, vorzugsweise offline oder in einer Cloud mit starken Sicherheitsvorkehrungen.</p>
     </div>
     <div class="box1" data-aos="fade-up" data-aos-delay="100">
        <div class="icon"><i class="fas fa-lock"></i> </div>
-      <h3>Verschlüsselung</h3>
+      <h1>Verschlüsselung</h1>
       <p>• Verschlüsselung schützt Daten vor unbefugtem Zugriff, indem sie in einen nicht lesbaren Code umgewandelt werden, der ohne den entsprechenden Schlüssel nicht entschlüsselt werden kann. Vollständige Festplattenverschlüsselung (FDE) und Verschlüsselung von Daten während der Übertragung sind bewährte Praktiken.</p>
     </div>
     <div class="box1" data-aos="fade-up" data-aos-delay="100">
      <div class="icon"><i class="fas fa-desktop"></i></div>
-      <h3>Cyberspace</h3>
+      <h1>Cyberspace</h1>
       <p>• Antivirensoftware erkennt und entfernt schädliche Software, um den Computer vor Malware zu schützen. Firewalls überwachen und kontrollieren den Netzwerkverkehr, um unerwünschte Zugriffe zu verhindern.</p>
     </div>
     </div>
@@ -511,7 +516,7 @@ END OF UPDATE
     </section>
       <section class="uber-mich" id="uber-mich">
       <div>
-        <img class="uber-img" src="bilder/anonym.png" alt="Merdo – anonymes Profilbild" loading="lazy" decoding="async" width="720" height="720"> 
+        <img class="uber-img" src="bilder/anonym.png" alt="anonym"> 
       </div>
       <div class="uber-text">
         <h5># White-Hat-Hacker</h5>
@@ -531,36 +536,31 @@ END OF UPDATE
       <section id="anmeldung" class="anmeldung">
       <div class="container">
         <div class="anmelde">
-          <p>Sende hier deine Daten<span class="contact-arrow" aria-hidden="true"><br>&#8659;</span></p>
+          <p>Sende hier deine Daten<br>&#8659;</p>
         </div>
 
         <form id="contactForm" class="formular" action="#" method="post">
           <div class="row">
             <div class="form-group">
-              <label for="name">Name</label>
-              <input type="text" name="name" class="form-control" id="name" aria-label="Name" autocomplete="name" placeholder="Name">
+              <input type="text" name="name" class="form-control" id="name" placeholder="Name">
             </div>
             
-            <div class="form-group">
-              <label for="email">E-Mail</label>
-              <input type="email" class="form-control" name="email" id="email" aria-label="E-Mail" autocomplete="email" placeholder="E-mail">
+            <div class="col-md-4 form-group mt-3 mt-md-0">
+              <input type="email" class="form-control" name="email" id="email" placeholder="E-mail">
             </div>
 
-            <div class="form-group">
-              <label for="phone">Telefon</label>
-              <input type="tel" class="form-control" name="phone" id="phone" aria-label="Telefon" autocomplete="tel" placeholder="Telefon">
+            <div class="col-md-4 form-group mt-3 mt-md-0">
+              <input type="tel" class="form-control" name="phone" id="phone" placeholder="Telefon">
             </div>
           </div>
 
           <div class="row">
-            <div class="form-group">
-              <label for="date">Datum und Uhrzeit</label>
-              <input type="datetime-local" name="date" class="form-control" id="date" aria-label="Datum und Uhrzeit">
+            <div class="col-mds-4 form-group mt-3">
+              <input type="datetime-local" name="date" class="form-control datepicker" id="date">
             </div>
             <div class="select-edi">
-            <div class="form-group">
-              <label for="age">Alter</label>
-              <select name="age" id="age" aria-label="Alter" class="form-select">
+            <div class="col-md-4 form-group mt-3">
+              <select name="age" id="age" class="form-select">
                 <option value="">-- Alter --</option>
                 <option value="unter 18">unter 18</option>
                 <option value="18-32">18-32</option>
@@ -568,9 +568,8 @@ END OF UPDATE
               </select>
               
             </div>
-            <div class="form-group">
-              <label for="richtung">Richtung</label>
-              <select name="richtung" id="richtung" aria-label="Richtung" class="form-select">
+            <div class="col-md-4 form-group mt-3">
+              <select name="richtung" id="richtung" class="form-select">
                 <option value="">-- Richtung --</option>
                 <option value="Software">Software</option>
                 <option value="Hardware">Hardware</option>
@@ -579,15 +578,14 @@ END OF UPDATE
             </div>
           </div>
 
-          <div class="form-group">
-           <label for="textarea">Nachricht</label>
-           <textarea class="form-control" name="message" id="textarea" aria-label="Nachricht (Bewerbung)" rows="5" placeholder="Nachricht (Bewerbung)"></textarea>
+          <div class="form-group mt-3">
+           <textarea class="form-control" name="message" id="textarea" rows="5" cols="55" placeholder="Nachricht (Bewerbung)"></textarea>
            </div>
           <div class="text-center"><button type="submit" class="button2">Senden</button></div>
           </form>
       </div>
       <div>
-        <img src="bilder/register.png" alt="Kontakt-Illustration" class="anmeldung-img" loading="lazy" decoding="async" width="5209" height="2706">
+        <img src="bilder/register.png" alt="register" class="anmeldung-img">
       </div> 
     </section>
     <!--========== Ende von Anmeldung ============-->
@@ -601,7 +599,7 @@ END OF UPDATE
       <div class="menu-content">
         <div class="rowis">
           <div class="rowis-img">
-         <img src="bilder/html.png" alt="html" loading="lazy" decoding="async" width="512" height="512">
+         <img src="bilder/html.png" alt="html">
           </div>
           <h5>Html</h5>
           <h6>€ 20</h6> 
@@ -614,7 +612,7 @@ END OF UPDATE
         
         <div class="rowis">
           <div class="rowis-img">
-            <img src="bilder/java.png" alt="java" loading="lazy" decoding="async" width="512" height="512">
+            <img src="bilder/java.png" alt="java">
           </div>
           <h5>Java</h5>
           <h6>€ 35.99</h6>
@@ -628,7 +626,7 @@ END OF UPDATE
         
         <div class="rowis">
           <div class="rowis-img">
-            <img src="bilder/c-sharp.png" alt="c-sharp" loading="lazy" decoding="async" width="512" height="512">
+            <img src="bilder/c-sharp.png" alt="c-sharp">
           </div>
           <h5>C Sharp</h5>
           <h6>€ 42.99</h6>
@@ -642,7 +640,7 @@ END OF UPDATE
         
         <div class="rowis">
           <div class="rowis-img">
-          <img src="bilder/python.png" alt="python" loading="lazy" decoding="async" width="512" height="512">
+          <img src="bilder/python.png" alt="python">
           </div>
           <h5>Python</h5>
           <h6>€ 50</h6>
@@ -697,13 +695,13 @@ END OF UPDATE
     <div class="earth-text" data-aos="fade-up" data-aos-delay="100">
       <div class="earth-row">
       <div>
-      <img src="gifs/pc.gif" alt="pc" class="pc" loading="lazy" decoding="async" width="498" height="475">
+      <img src="gifs/pc.gif" alt="pc" class="pc">
     </div> 
     <div>
       <h1>Die Welt der Anonymität</h1>
     </div>
     <div>
-      <img src="gifs/pc.gif" alt="pc" class="pc" loading="lazy" decoding="async" width="498" height="475">
+      <img src="gifs/pc.gif" alt="pc" class="pc">
     </div>
     </div>
       <p>Cybersecurity ist von entscheidender Bedeutung für die Sicherheit unserer Welt in der heutigen digitalen Ära. In einer zunehmend vernetzten Gesellschaft sind wir ständig mit Bedrohungen konfrontiert, die von Cyberkriminellen, Hackern und sogar staatlich unterstützten Akteuren ausgehen können. Der Schutz unserer digitalen Infrastruktur, sei es in Regierungsbehörden, Unternehmen oder persönlichen Geräten, ist daher unerlässlich, um die Integrität, Vertraulichkeit und Verfügbarkeit von Daten zu gewährleisten.</p>
@@ -720,15 +718,15 @@ END OF UPDATE
     <div class="code-img">
       <div>
         <h2>Html</h2>
-      <img src="bilder/Html.jpg" alt="Html.jpg" loading="lazy" decoding="async" width="1080" height="2179">
+      <img src="bilder/Html.jpg" alt="Html.jpg">
     </div>
     <div>
       <h2>Css</h2>
-      <img src="bilder/Css.jpg" alt="Css.jpg" loading="lazy" decoding="async" width="1080" height="2173">
+      <img src="bilder/Css.jpg" alt="Css.jpg">
     </div>
     <div>
       <h2>JS</h2>
-      <img src="bilder/Java.jpg" alt="Java.jpg" loading="lazy" decoding="async" width="1080" height="2160">
+      <img src="bilder/Java.jpg" alt="Java.jpg">
     </div>
     </div>
   </section>
@@ -749,7 +747,7 @@ END OF UPDATE
           <div class="swiper-wrapper">
              <article class="user-article swiper-slide">
                 <div class="user-image">
-                   <img src="bilder/user1.png" alt="User 1" class="user-img" width="980" height="980">
+                   <img src="bilder/user1.png" alt="image" class="user-img">
                    <div class="user-shadow"></div>
                 </div>
  
@@ -762,9 +760,9 @@ END OF UPDATE
                 </div>
              </article>
  
-             <article class="user-article swiper-slide">
+             <article class="card__article swiper-slide">
                 <div class="user-image">
-                   <img src="bilder/user2.png" alt="User 2" class="user-img" width="1074" height="1062">
+                   <img src="bilder/user2.png" alt="image" class="user-img">
                    <div class="user-shadow"></div>
                 </div>
  
@@ -777,9 +775,9 @@ END OF UPDATE
                 </div>
              </article>
  
-             <article class="user-article swiper-slide">
+             <article class="card__article swiper-slide">
                 <div class="user-image">
-                   <img src="bilder/user3.png" alt="User 3" class="user-img" width="1074" height="1006">
+                   <img src="bilder/user3.png" alt="image" class="user-img">
                    <div class="user-shadow"></div>
                 </div>
  
@@ -792,9 +790,9 @@ END OF UPDATE
                 </div>
              </article>
  
-             <article class="user-article swiper-slide">
+             <article class="card__article swiper-slide">
                 <div class="user-image">
-                   <img src="bilder/user4.png" alt="User 4" class="user-img" width="980" height="980">
+                   <img src="bilder/user4.png" alt="image" class="user-img">
                    <div class="user-shadow"></div>
                 </div>
  
@@ -807,9 +805,9 @@ END OF UPDATE
                 </div>
              </article>
 
-             <article class="user-article swiper-slide">
+             <article class="card__article swiper-slide">
                 <div class="user-image">
-                   <img src="bilder/user5.png" alt="User 5" class="user-img" width="980" height="980">
+                   <img src="bilder/user5.png" alt="image" class="user-img">
                    <div class="user-shadow"></div>
                 </div>
  
@@ -854,7 +852,7 @@ END OF UPDATE
           </p>
         </div>
         <div class="wrapperTwo">
-          <img src="bilder/crackTool.png" alt="Mobile-Forensik-Werkzeuge" loading="lazy" decoding="async" width="2508" height="2664">
+          <img src="bilder/crackTool.png">
         </div>
       </div>
     </section>  
@@ -899,11 +897,11 @@ END OF UPDATE
         <div class="footer-content">
           <h3>Folge mir</h3>
         <ul class="social-icons">
-            <li><a href="https://www.facebook.com/" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a></li>
-            <li><a href="https://twitter.com/" aria-label="Twitter"><i class="fab fa-twitter"></i></a></li>
-            <li><a href="https://www.instagram.com/" aria-label="Instagram"><i class="fab fa-instagram"></i></a></li>
-            <li><a href="https://www.youtube.com/" aria-label="YouTube"><i class="fab fa-youtube"></i></a></li>
-            <li><a href="https://web.whatsapp.com/" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a></li>
+            <li><a href="https://www.facebook.com/"><i class="fab fa-facebook-f"></i></a></li>
+            <li><a href="https://twitter.com/"><i class="fab fa-twitter"></i></a></li>
+            <li><a href="https://www.instagram.com/"><i class="fab fa-instagram"></i></a></li>
+            <li><a href="https://www.youtube.com/"><i class="fab fa-youtube"></i></a></li>
+            <li><a href="https://web.whatsapp.com/"><i class="fab fa-whatsapp"></i></a></li>
         </ul>
       </div>
     </div>
@@ -915,16 +913,16 @@ END OF UPDATE
   <!--========== Ende von Footer ============-->
 
 <!-- Auth-Modal-Container -->
-<div id="authModal" class="auth-modal">
-  <div class="auth-card" role="dialog" aria-modal="true" aria-label="Anmelden oder registrieren">
-    <button class="auth-close" type="button" aria-label="Schließen">✕</button>
+<div id="authModal" class="auth-modal" aria-hidden="true">
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="auth-close" aria-label="Schließen">✕</button>
 
     <!-- Login -->
     <form class="auth-form auth-form--login" id="loginForm" method="post" novalidate>
       <h2 class="auth-title" id="authTitle">Anmelden <i class="fa-brands fa-fort-awesome-alt"></i></h2>
       <div class="auth-field">
         <input
-          id="loginEmail" aria-label="E-Mail"
+          id="loginEmail"
           name="email"
           type="email"
           placeholder="E-Mail" 
@@ -935,7 +933,7 @@ END OF UPDATE
       </div>
       <div class="auth-field">
         <input
-          id="loginPass" aria-label="Passwort"
+          id="loginPass"
           name="password"
           type="password"
           placeholder="Passwort"
@@ -954,7 +952,7 @@ END OF UPDATE
       <h2 class="auth-title">Registrieren <i class="fa-brands fa-fort-awesome-alt"></i></h2>
       <div class="auth-field">
         <input
-          id="regEmail" aria-label="E-Mail"
+          id="regEmail"
           name="email"
           type="email"
           placeholder="E-Mail"
@@ -965,12 +963,12 @@ END OF UPDATE
       </div>
       <div class="auth-field">
         <input
-          id="regPass" aria-label="Neues Passwort"
+          id="regPass"
           name="password"
           type="password"
           placeholder="Passwort"
           autocomplete="new-password"
-          minlength="15"
+          minlength="6"
           required
         />
       </div>
