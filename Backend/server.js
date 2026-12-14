@@ -29,7 +29,7 @@ const __dirname = path.dirname(__filename);
 
 // Pfade zum Frontend
 const FRONTEND_ROOT = path.resolve(__dirname, "../Frontend");
-const PROTECTED_ROOT = path.resolve(__dirname, "../Frontend/protected");
+const PROTECTED_ROOT = path.resolve(__dirname, "../Protected");
 
 const PORT = Number(process.env.PORT || 3000);
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, "data", "user.db");
@@ -899,6 +899,6 @@ app.use((err, req, res, next) => {
 
 // Start server
 
-app.listen(PORT, "0.0.0.0", () => {
+app.listen(PORT, "127.0.0.1", () => {
   console.log(`🌐 Server läuft hinter nginx. Local: http://127.0.0.1:${PORT}`);
 });
