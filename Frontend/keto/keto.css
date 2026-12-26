@@ -135,10 +135,7 @@ p {
 
  body {
   min-height: 100vh;
-  background: 
-    radial-gradient(circle at 50% 60%, #00c6ff33, transparent),
-    radial-gradient(circle at 50% 100%, #38370133, transparent),
-    #0a0a0a;
+  background:  #181717;
 }
   /* ================= HEADER ================= */
 header{
@@ -630,6 +627,7 @@ header h2{
   color: rgb(11, 101, 47);
 }
 
+
 /* ================= Neue Hoffnung ================= */
 .neueHoffnung {
   display: block;
@@ -718,6 +716,217 @@ header h2{
     transition: none;
   }
 }
+
+/* ================= Scheisse man ================= */
+
+.scheisse {
+  display: block;
+  justify-content: center;
+  align-items: center;
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 4rem);
+}
+
+.scheisseWrapper{
+  margin-top: 0;
+  display: block;
+  text-align: center;
+  max-width: 1000px;
+   background: linear-gradient(
+    135deg,
+    #071510,
+    #351236,
+    #4f3713,
+    #0b182e
+  );
+  padding: clamp(0.8rem, 3vw, 1.2rem);
+  border: 3px solid black;
+  border-radius: 10px;
+  box-shadow:
+    0 0 25px rgba(231, 202, 115, 0.15),
+    inset 0 0 30px rgba(119, 245, 175, 0.05);
+  transition: box-shadow 0.4s ease;
+}
+
+.scheisseWrapper:hover {
+  box-shadow:
+    0 0 35px rgba(231, 202, 115, 0.3),
+    inset 0 0 30px rgba(119, 245, 175, 0.1);
+}
+
+.scheisseWrapper h2 {
+  font-size: clamp(1.2rem, 4vw, 3rem);
+  font-weight: 900;
+  color: #728f22;
+  text-decoration: underline;
+  text-shadow: 0 0 15px rgba(231, 202, 115, 0.4);
+}
+
+.scheisseWrapper h3 {
+  font-size: clamp(1.4rem, 5vw, 3.6rem);
+  font-weight: 900;
+  font-family:'Gill Sans', 'Gill'; 
+  margin-bottom: 15px;
+  width: 100%;
+  color: #11838d;
+  text-decoration: underline;
+  animation: scheisse 4s ease-in-out infinite;
+}
+
+
+@keyframes scheisse {
+  0%, 100% {
+    color: #77f5af;
+    text-shadow: 0 0 10px rgba(119, 245, 175, 0.3);
+  }
+
+  50% {
+    color: #e7ca73;
+    text-shadow: 0 0 25px rgba(106, 33, 30, 0.7);
+  }
+}
+
+.scheisseWrapper p {
+  font-size: clamp(0.8rem, 2vw, 1.5em);
+  color: #117264;
+  margin-bottom: 25px;
+}
+
+.schheisseWrapper p:last-child {
+  margin-bottom: 0;
+}
+
+/* ================= Javascript Umgebung ================= */
+.dontGiveUpArea {
+  display: block;
+  justify-content: center;
+  align-items: center;
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 4rem);
+}
+
+.dontGiveUpAreaWrapper {
+  margin: 0;
+  display: block;
+  text-align: center;
+  max-width: 1000px;
+  justify-content: center;
+   background: linear-gradient(
+    135deg,
+    #1d7657,
+    #122436,
+    #435532,
+    #08402f
+  );
+  padding: clamp(0.8rem, 3vw, 1.2rem);
+  border: 3px solid black;
+  border-radius: 10px;
+  box-shadow:
+    0 0 25px rgba(231, 202, 115, 0.15),
+    inset 0 0 30px rgba(119, 245, 175, 0.05);
+  transition: box-shadow 0.4s ease;
+}
+
+.dontGiveUpAreaWrapper h2 {
+  font-size: clamp(1.2rem, 4vw, 3rem);
+  color: #764b30;
+}
+
+.dontGiveUpAreaBtnWrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  border-radius: 10px;
+  gap: clamp(2px, 2vw, 6px);
+}
+
+.dontGiveUpAreaBtnWrapper h3 {
+  font-size: clamp(0.9rem, 2vw, 1.5rem);
+  color: #841717;
+  margin: 0;
+}
+
+#dontGiveUpAreaCount {
+  font-size: clamp(1rem, 4vw, 3rem);
+  color: rgb(25, 27, 27);
+  margin: 0;
+  animation: farbeGemischt 3s linear infinite;
+}
+
+@keyframes farbeGemischt {
+  0% {
+    color: #4a3b45;
+  }
+  50% {
+    color: #0a0a0a;
+  }
+  100% {
+    color: #0b182e;
+  }
+}
+.dontGiveUpAreaBtn {
+  font-size: clamp(0.5rem, 2vw, 0.9em);
+  padding: clamp(0.2rem, 2vw, 0.7rem);
+  background: #1a243f;
+  color: #87a918;
+  border-radius: 12px;
+  border: 2px solid black;
+  cursor: pointer;
+  transition: all ease .25s;
+}
+
+.dontGiveUpAreaBtn:hover{
+  transform: scale(1.1);
+}
+
+.dontGiveUpAreaBtn:active{
+  transform: scale(0.9);
+}
+
+.swal-info  {
+    width: clamp(20rem, 60vw, 54rem);
+    height: auto;
+    border: 3px solid black;
+    border-radius: 12px;
+    background: rgba(74, 33, 47, 0.541);
+    }
+    
+    .swal-info .swal-title{
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-style: normal;
+    color: #287652;
+    }
+    
+    .swal-info .swal-text{
+    font-family: 'Jersey 15';
+    font-weight: 900;
+    font-style: normal;
+    font-size: clamp(1rem, 3vw, 2rem);
+    color: #5eaf25;
+    text-decoration: underline;
+    }
+
+    .swal-info .swal-icon {
+      font-size: clamp(0.5rem, 3vw, 2rem);
+    }
+    
+    .swal-info .swal-button{
+    font-size: clamp(1rem, 3vw, 2rem);
+    padding: clamp(0.2rem, 2vw, 0.7rem);
+    color: rgba(83, 83, 189, 0.788);
+    background: #06815c8f;
+    text-align: center;
+    border: 2px solid black;
+    border-radius: 20px;
+    transition: all ease .10s;
+    }
+
+    .swal-info .swal-button:hover{
+      transform: scale(1.1);
+    }
 
 
 /* ================= SECTIONS-Footer ================= */
@@ -944,6 +1153,8 @@ footer{
 .ketoTrackerWrapper p + p,
 .aktuellGewichtWrapper p + p,
 .aktuellGewichtZweiWrapper p + p,
-.keinSixpackWrapper p + p {
+.keinSixpackWrapper p + p,
+.neueHoffnungWrapper p + p,
+.scheisseWrapper p + p {
   margin-top: 25px;
 }

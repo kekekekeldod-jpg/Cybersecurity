@@ -20,10 +20,16 @@
     let points = 0;
     let gameStarted = false;
     let gameOverMusicPlayed = false;
+    let AreaMusic = false;
+    let speed = 100;
+    let timer = null;
+    let speedShow = 0;
 
     // Audio
     const startSound = new Audio('audios/start-music.mp3');
     const gameOverSound = new Audio('audios/game-over.mp3');
+    const playerAreaMusic = new Audio('audios/playerAreaMusic.mp3');
+    const eatFoodSound = new Audio('audios/eatFoodSound.mp3');
 
     // Canvas-Init-Flag
     let canvasInitialized = false;
@@ -59,6 +65,7 @@
       if (!gameOverMusicPlayed && startSound.paused) {
         startSound.currentTime = 0;
         startSound.play().catch(() => {});
+        startSound.volume = 0.7;
       }
     }
 
@@ -69,10 +76,20 @@
         gameOverMusicPlayed = true;
         gameOverSound.currentTime = 0;
         gameOverSound.play().catch(() => {});
+        gameOverSound.volume = 0.7;
       }
     }
 
     function resetGameState() {
+
+      speed = 100;
+      speedShow = 0;
+
+      if (timer !== null) {
+      clearInterval(timer);
+      timer = setInterval(tick, speed)
+      }
+    
       end = false;
       points = 0;
       snakeLength = 5;
@@ -81,6 +98,9 @@
       gameOverMusicPlayed = false;
       gameOverSound.pause();
       gameOverSound.currentTime = 0;
+
+      eatFoodSound.pause();
+      eatFoodSound.currentTime = 0;
 
       foods = [];
 
@@ -117,12 +137,14 @@
     // --- Input / Actions ---
 
     function handleKeyAction(action) {
+
       switch (action) {
         case 'up':    newDirection = -2; break;
         case 'down':  newDirection =  2; break;
         case 'left':  newDirection = -1; break;
         case 'right': newDirection =  1; break;
       }
+  
     }
 
     // Jede "Eingabe" kann Start/Restart auslösen (praktisch auf Handy)
@@ -136,15 +158,14 @@
         resetGameState();
         return true;
       }
-      return false;
     }
+
 
     // --- Haupt-Spielschleife ---
     function tick() {
       if (!canvasInitialized) adjustCanvasSize();
 
-      // Startscreen
-      if (!gameStarted) {
+      if (AreaMusic) {
         ctx.fillStyle = '#22424a';
         ctx.fillRect(0, 0, SIZE, SIZE);
 
@@ -152,8 +173,41 @@
         ctx.textAlign = 'center';
 
         if (window.innerWidth <= 720 || window.innerHeight <= 576) {
+        ctx.font = '11px Monospace';
+        ctx.fillText('Genieße dieses Lied,', SIZE / 2, SIZE / 2 - 30);
+        ctx.fillText('Tippe auf den Left-Button,', SIZE / 2, SIZE / 2 - 10);
+        ctx.fillText('um zum Hauptmenü zugelangen!', SIZE / 2, SIZE / 2 + 10);
+        } else {
+        ctx.font = '30px Monospace';
+        ctx.fillText('Genieße dieses Lied!', SIZE / 2, SIZE / 2);
+        ctx.fillText('Z = Zurück', SIZE / 2, SIZE / 2 + 30);
+  }     
+      return;
+
+   }
+
+      // Startscreen
+      if (!gameStarted) {
+
+        gameOverSound.pause();
+        gameOverSound.currentTime = 0;
+
+        playerAreaMusic.pause();
+        playerAreaMusic.currentTime = 0;
+
+        ctx.fillStyle = '#22424a';
+        ctx.fillRect(0, 0, SIZE, SIZE);
+
+        ctx.fillStyle = '#da8d12';
+        ctx.textAlign = 'center';
+      // Startscreen
+
+        if (window.innerWidth <= 720 || window.innerHeight <= 576) {
           ctx.font = '11px Monospace';
-          ctx.fillText('Tippe Button / Taste,', SIZE / 2, SIZE / 2);
+          ctx.fillText('Tippe auf den Left-Button,', SIZE / 2, SIZE / 2 - 70);
+          ctx.fillText('um ein schönes türkisches', SIZE / 2, SIZE / 2 - 50);
+          ctx.fillText('Lied zu hören', SIZE / 2, SIZE / 2 - 30);
+          ctx.fillText('Tippe auf den Up-Button,', SIZE / 2, SIZE / 2);
           ctx.fillText('um das Spiel zu starten', SIZE / 2, SIZE / 2 + 20);
         } else if (navigator.userAgent.match(/iPad|Macintosh/i)) {
           ctx.font = '26px Monospace';
@@ -163,9 +217,13 @@
           ctx.font = '30px Monospace';
           ctx.fillText('Drücke die Leertaste,', SIZE / 2, SIZE / 2);
           ctx.fillText('um das Spiel zu starten', SIZE / 2, SIZE / 2 + 40);
+          ctx.fillText('Drücke die Taste Z,', SIZE / 2, SIZE / 2 - 200);
+          ctx.fillText('um ein schönes türkisches', SIZE / 2, SIZE / 2 - 160);
+          ctx.fillText('Lied zu hören', SIZE / 2, SIZE / 2 - 120);
         }
+
         return;
-      }
+  }
 
       // Game Over
       if (end) {
@@ -179,8 +237,9 @@
 
         if (window.innerWidth <= 720 || window.innerHeight <= 576) {
           ctx.font = '10px Monospace';
-          ctx.fillText('Du hast verloren - Punkte: ' + points, SIZE / 2, SIZE / 2);
-          ctx.fillText('Tippe Button / Taste für Neustart', SIZE / 2, SIZE / 2 + 20);
+          ctx.fillText('Du hast verloren - Punkte: ' + points, SIZE / 2, SIZE / 2 - 20);
+          ctx.fillText('Tippe auf den Up-Button', SIZE / 2, SIZE / 2);
+          ctx.fillText('für Neustart', SIZE / 2, SIZE / 2 + 20);
         } else if (navigator.userAgent.match(/iPad|Macintosh/i)) {
           ctx.font = '26px Monospace';
           ctx.fillText('Du hast verloren - Punkte: ' + points, SIZE / 2, SIZE / 2);
@@ -189,6 +248,8 @@
           ctx.font = '27px Monospace';
           ctx.fillText('Du hast verloren - Punkte: ' + points, SIZE / 2, SIZE / 2);
           ctx.fillText('Drücke B für Neustart', SIZE / 2, SIZE / 2 + 40);
+          ctx.fillText('Drücke die Taste G,', SIZE / 2, SIZE / 2 - 200);
+          ctx.fillText('um zurück auf das Menü zugelangen', SIZE / 2, SIZE / 2 - 160);
         }
         return;
       }
@@ -215,8 +276,16 @@
       for (let i = 0; i < foods.length; i++) {
         if (foods[i].x === head.x && foods[i].y === head.y) {
           foods.splice(i, 1);
+          eatFoodSound.currentTime = 0;
+          eatFoodSound.play().catch(console.warn);
+          eatFoodSound.volume = 1;
           snakeLength += 3;
           points += 5;
+
+          speed = Math.max(40, speed - 5);   
+          speedShow = Math.round((100 - speed) / 60 * 100);
+          clearInterval(timer);
+          timer = setInterval(tick, speed)
           break;
         }
       }
@@ -234,9 +303,9 @@
       const snakeObj = {};
       ctx.fillStyle = 'rgba(183, 255, 0, 0.33)';
 
-      for (let i = 0; i < snake.length; i++) {
+      for (let i = 0 ; i < snake.length; i++) {
         const part = snake[i];
-        ctx.fillRect(part.x, part.y, GRID_SIZE - 1, GRID_SIZE - 1);
+        ctx.fillRect(part.x, part.y,GRID_SIZE - 1, GRID_SIZE - 1);
         if (i > 0) snakeObj[coordToString(part)] = true;
       }
 
@@ -258,22 +327,46 @@
         ctx.fillRect(foods[i].x, foods[i].y, GRID_SIZE, GRID_SIZE);
       }
 
-      // Punkte
+      // Punkte und Speed Anzeige
       ctx.fillStyle = '#d90082';
       ctx.textAlign = 'left';
+      ctx.fillStyle = '#955518';
 
       if (window.innerWidth <= 720) {
         ctx.font = '10px Monospace';
         ctx.fillText('Punkte: ' + points, 10, 14);
+
+        ctx.font = '10px Monospace';
+        ctx.fillText('Speed:' + speedShow + '%', 135, 14);
       } else {
         ctx.font = '20px Monospace';
         ctx.fillText('Punkte: ' + points, 20, 30);
+       
+        ctx.font = '20px Monospace';
+        ctx.fillText('Speed:' + speedShow + '%', 470, 30);
       }
     }
 
     // --- Keyboard (alles in EINEM Listener, sauber) ---
     window.addEventListener('keydown', function (e) {
       if (isInputFocused()) return;
+
+        if (e.code === 'KeyY' && !gameStarted) {
+        if (e.repeat) return;
+
+        AreaMusic = !AreaMusic;
+
+        if (AreaMusic) {
+          playerAreaMusic.play().catch(console.warn);
+        } else {
+          playerAreaMusic.pause();
+          playerAreaMusic.currentTime = 0;
+        }
+        return;
+      }
+
+      if (AreaMusic) return;
+
 
       // Space: nicht scrollen
       if (e.code === 'Space') e.preventDefault();
@@ -292,6 +385,12 @@
         return;
       }
 
+      if (e.code === 'KeyG') {
+        e.preventDefault();
+        if (end) gameStarted = false;
+        return;
+      }
+
       // Pfeiltasten steuern
       const keyToAction = {
         ArrowUp: 'up',
@@ -299,6 +398,17 @@
         ArrowLeft: 'left',
         ArrowRight: 'right',
       };
+
+
+        if (AreaMusic) {
+             playerAreaMusic.play().catch(console.warn);
+        } else {
+          playerAreaMusic.pause();
+          playerAreaMusic.currentTime = 0;
+        }
+
+
+      if (AreaMusic) return;
 
       const action = keyToAction[e.key];
       if (!action) return;
@@ -325,8 +435,30 @@
         e.preventDefault();
         e.stopPropagation();
 
-        // Start/Restart per Button
-        if (handleAnyInputStartOrRestart()) return;
+        if (AreaMusic && action !== 'left') return;
+
+        // Start/Restart per Up Button
+          if (!gameStarted || end) {
+          if (action === 'up') {
+            handleAnyInputStartOrRestart();
+      }
+    }
+
+        if (action === 'left' && !gameStarted) {
+
+          AreaMusic = !AreaMusic;
+
+          if (AreaMusic) {
+             playerAreaMusic.play().catch(console.warn);
+        } else {
+          playerAreaMusic.pause();
+          playerAreaMusic.currentTime = 0;
+        }
+
+      }
+
+      if (AreaMusic) return;
+        
 
         // normal steuern
         handleKeyAction(action);
@@ -353,7 +485,7 @@
     // Optional: auf Canvas Touch/Pointer verhindern, damit es nicht scrollt
     canvas.style.touchAction = 'none';
 
-    setInterval(tick, 100);
+   timer = setInterval(tick, speed);
   }
 
   // DOMContentLoaded ist oft zuverlässiger als load (Buttons sind dann sicher da)
