@@ -237,6 +237,8 @@
 
         if (window.innerWidth <= 720 || window.innerHeight <= 576) {
           ctx.font = '10px Monospace';
+          ctx.fillText('Tippe auf den Down-Button,', SIZE / 2, SIZE / 2 - 75);
+          ctx.fillText('um zum Hauptmenü zugelangen', SIZE / 2, SIZE / 2 - 55);
           ctx.fillText('Du hast verloren - Punkte: ' + points, SIZE / 2, SIZE / 2 - 20);
           ctx.fillText('Tippe auf den Up-Button', SIZE / 2, SIZE / 2);
           ctx.fillText('für Neustart', SIZE / 2, SIZE / 2 + 20);
@@ -458,6 +460,13 @@
       }
 
       if (AreaMusic) return;
+
+      
+        if (action === 'down'){
+          
+          if (end) gameStarted = false;
+          return;
+        }
         
 
         // normal steuern
