@@ -59,5 +59,48 @@ if (window.innerWidth > 1050 && !navigator.userAgent.match(/iPad|Macintoshi/i))
       z: 18
     }
   });
+  sr.reveal('.aktuellGewichtWrapper', {
+    rotate: {
+      x: 230,
+      y: 120,
+      z: 53
+    }
+  });
+
+  sr.reveal('.aktuellGewichtZweiWrapper', {
+    rotate: {
+      x: 340,
+      y: 50,
+      z: 128
+    }
+  });
+    sr.reveal('.keinSixpackWrapper', {
+    rotate: {
+      x: 10,
+      y: 160,
+      z: 49
+    }
+  });
+    sr.reveal('.neueHoffnungWrapper', {
+    rotate: {
+      x: 30,
+      y: 235,
+      z: 90
+    }
+  });
+    sr.reveal('.scheisseWrapper', {
+    rotate: {
+      x: 130,
+      y: 200,
+      z: 18
+    }
+  });
+      sr.reveal('.dontGiveUpAreaWrapper', {
+    rotate: {
+      x: 94,
+      y: 20,
+      z: 188
+    }
+  });
  
 };

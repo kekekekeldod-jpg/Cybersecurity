@@ -75,6 +75,13 @@ sr.reveal('.mobileForensicWrapper',  {
         z: 233
     }
 }); 
+sr.reveal('.ketoWrapper', {
+    rotate: {
+        x: 123,
+        y: 342,
+        z: 233
+    }
+});
 };
 
   let scrolling = document.getElementById('scrolling');
