@@ -10,3 +10,8 @@ Thumbs.db
 Nginxcode.txt
 user.db
 Frontend/forensic/video/BruteforceVideo.MP4
+# Interne Dateien
+/Backend/SECURITY.md
+/Backend/deploy.sh
+/git-check.txt
+/e --show-toplevel
