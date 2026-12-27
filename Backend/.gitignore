@@ -11,3 +11,5 @@ data/
 SECURITY.md
 
 .env.example
+
+/tests/
