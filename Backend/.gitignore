@@ -9,3 +9,5 @@ data/
 *.sqlite*
 *.log
 SECURITY.md
+
+.env.example
