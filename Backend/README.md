@@ -1,157 +1,485 @@
-# Merdo Cybersecurity Backend 2.0
+# CybersecurityofMerdo – Backend
 
-Modularisierte, kommentierte ESM-Anwendung für die bestehende Node.js-/Express-/SQLite-Installation. Grundlage: die aktuelle hochgeladene `server.js` (1.044 Zeilen) und die API-Aufrufe aus `Cybersecurity-main.zip`. Das Archiv enthält **keine produktiven Nutzerdaten, keine `.env`, keine SSH-Schlüssel, keine Passwort-Hashes realer Konten und keine `node_modules`**.
+Welcome to the backend of CybersecurityofMerdo!
 
-## 1. Aufbau – wo finde ich welche Funktion?
+This project is part of my personal journey into full-stack development, cybersecurity, and secure software architecture.
+
+I created this backend to better understand how modern web applications handle authentication, databases, user sessions, access control, and security-related functionality.
+
+The goal is not only to build a working application, but also to create something that other developers can explore, learn from, improve, and extend with their own ideas.
+
+Whether you are a beginner or an experienced developer, feel free to explore the source code and contribute to the project.
+
+## Technologies Used
+
+- Node.js
+- Express.js
+- JavaScript (ES Modules)
+- SQLite
+- Better SQLite3
+- Argon2id
+- Express Session
+- Helmet
+- Express Rate Limit
+- Dotenv
+- Nginx (optional reverse proxy)
+
+## Project Structure
+
+The backend is organized into smaller modules so that individual features can be understood, maintained, and extended without having to work inside one large JavaScript file.
 
 ```text
 Backend/
-├── server.js                  # Start, Loopback-Bindung, Shutdown
-├── package.json               # npm-Abhängigkeiten und Skripte
-├── .env.example               # Dokumentierte Konfiguration ohne Geheimnisse
-├── .gitignore                 # Geheimnisse und Daten nicht versionieren
-├── deploy.sh                  # Kontrollierter Austausch auf Oracle
-├── src/
-│   ├── app.js                 # Middleware zusammenbauen (Reihenfolge!)
-│   ├── config/env.js          # Umgebungsvariablen und Pfade
-│   ├── db/
-│   │   ├── database.js        # SQLite öffnen und Einstellungen
-│   │   ├── migrations.js      # Wiederholbare, additive Schema-Migration
-│   │   └── schema.sql         # Tabellen und Indizes
-│   ├── middleware/
-│   │   ├── security.js        # Helmet, Rate Limits, Origin-Prüfung
-│   │   ├── session.js         # Session-Store, Cookies, Promise-Wrapper
-│   │   └── authorization.js   # Benutzer und Admin-Rolle prüfen
-│   ├── routes/
-│   │   ├── auth.routes.js     # Register, Login, Logout, Whoami
-│   │   ├── api.routes.js      # Fingerprint-Endpunkt
-│   │   ├── admin.routes.js    # Vier bestehende Admin-Endpunkte
-│   │   └── pages.routes.js    # Öffentliche und geschützte Dateien
-│   ├── services/
-│   │   ├── concurrency.js     # Höchstens zwei gleichzeitige Argon2-Jobs
-│   │   ├── password.js        # Argon2id und Dummy-Hash
-│   │   ├── logging.js         # Datensparsame Sicherheitsprotokolle
-│   │   ├── fingerprint.js     # Optionale, kontogebundene Telemetrie
-│   │   └── retention.js       # Automatische Log-Bereinigung
-│   └── utils/
-│       ├── http.js            # IP, No-Cache, Async-Fehler, 404
-│       └── validation.js      # E-Mail-, Passwort-, Typprüfung
-├── scripts/check-syntax.js
-├── tests/                     # Unit-, SQL- und HTTP-Integrationstests
-└── SECURITY.md                # Sicherheitsentscheidungen und offene Grenzen
+├── server.js
+├── package.json
+├── .gitignore
+├── README.md
+│
+├── scripts/
+│   └── check-syntax.js
+│
+└── src/
+    ├── app.js
+    │
+    ├── config/
+    │   └── env.js
+    │
+    ├── db/
+    │   ├── database.js
+    │   ├── migrations.js
+    │   └── schema.sql
+    │
+    ├── middleware/
+    │   ├── authorization.js
+    │   ├── security.js
+    │   └── session.js
+    │
+    ├── routes/
+    │   ├── auth.routes.js
+    │   ├── api.routes.js
+    │   ├── admin.routes.js
+    │   └── pages.routes.js
+    │
+    ├── services/
+    │   ├── concurrency.js
+    │   ├── fingerprint.js
+    │   ├── logging.js
+    │   ├── password.js
+    │   └── retention.js
+    │
+    └── utils/
+        ├── http.js
+        └── validation.js
 ```
 
-Die Dateien `.env`, `data/`, `node_modules/` und `package-lock.json` entstehen bzw. werden aus der bestehenden Installation übernommen. `package-lock.json` wird bei der Installation aus der live vorhandenen Lockdatei und dem neuen Manifest aktualisiert; eine neue geprüfte Lockdatei konnte hier ohne npm-Netzzugang nicht erzeugt werden.
+## Understanding the Backend
 
-**Ablauf eines Logins:** Nginx → `app.js` (globale Anfragelimits, Blockliste) → `security.js` (Origin) → `auth.routes.js` (Login-Limit, JSON, Session) → `validation.js` → SQLite-Benutzersuche → `password.js` → `session.js` → Antwort. `authorization.js` liest beim Zugriff die aktuelle Rolle aus der Datenbank. Die Datenbank ist keine globale Variable aller Module, sondern wird beim Start übergeben (Dependency Injection).
+### Server
 
-## 2. Vor dem Austausch unbedingt lesen
+`server.js`
 
-- Für die bekannte Installation `/srv/merdo/cy24/Backend`, PM2 `backend` als `ubuntu`, Port 3000, Node.js mindestens 22.16, `.env`, `data/user.db` sowie getrennte Verzeichnisse `Frontend` und `Protected`. Nginx muss die bereits eingerichteten Proxy-Header überschreiben. Nicht als root starten.
-- Das Installationsskript kopiert die **aktuelle** `.env` und den vollständigen Datenordner bei gestopptem Backend. Das bisherige Backend bleibt vollständig in einem privaten Backup-Verzeichnis. Die Migration ergänzt Indizes und, falls nötig, `users.role`; vorhandene Konten, Passwort-Hashes und Rollen bleiben erhalten.
-- **Nicht** `rm -rf Backend`, nicht die Datenbank durch eine leere ersetzen und nicht `.env.example` als produktive `.env` kopieren. Der alte `SESSION_SECRET` aus dem ursprünglichen ZIP darf nicht wiederverwendet werden.
-- Neue Sitzungen erhalten einen Login-Zeitstempel und laufen absolut nach 24 Stunden ab. Bestehende Sessions ohne diesen Zeitstempel berechtigen nicht mehr zum Zugriff; Nutzer müssen sich erneut anmelden.
-- **Retention ist standardmäßig aktiv:** Zugriffsprotokolle 30 Tage, Login-Protokolle 90 Tage, Geräteprotokolle 90 Tage seit letzter Aktivität. Je Tabelle werden bis zu 1.000 alte Zeilen pro 30 Sekunden gelöscht; abgelaufene IP-Sperren werden ebenfalls bereinigt. Nutzerkonten werden nicht gelöscht. Die Fristen sind Produktentscheidungen und müssen zu deinen rechtlichen/operativen Anforderungen passen. Wenn du sie ändern willst, setze die Variablen aus `.env.example` vor dem Austausch in deiner bestehenden `.env`. Alte Backups sind weiterhin vertraulich. SQLite gibt freien Platz intern wieder frei; die DB-Datei schrumpft nicht zwingend.
-- Fingerprint-Telemetrie ist standardmäßig **aus**. `/api/fingerprint` bleibt erreichbar, speichert aber bei anonymen Anfragen und bei deaktivierter Telemetrie nichts. Mit `FINGERPRINT_ENABLED=true` werden nur reduzierte, kontogebundene Daten gespeichert. Die bestehende Frontend-Datei sammelt weiterhin Browserdaten; für vollständige Datenminimierung muss sie separat geändert werden.
-- Registrierung akzeptiert jetzt dieselbe HTTP-200-Antwort bei neuer und bereits vorhandener Adresse, ohne das vorhandene Konto zu verändern. Es gibt keine `userId` mehr in dieser Antwort. Das ursprüngliche Frontend wertet `ok` aus und zeigt noch den pauschalen Text „Registriert!“. Siehe Abschnitt 5. E-Mail-Verifizierung ist nicht enthalten.
-- Die harte Limitierung wird vor teuren Operationen ausgeführt; die alte Slowdown-Middleware und der eigene Shield-Zähler sind entfernt. Vorhandene `blocked_ips` werden weiterhin respektiert, neue automatische DB-IP-Sperren werden nicht mehr vom eigenen Shield erzeugt.
-- Neu hinzugekommen ist eine zeitlich begrenzte Kontosperre nach vielen falschen Login-Versuchen über verschiedene IPs. Sie kann auch gezielt gegen legitime Konten ausgelöst werden. Ein abgestuftes MFA-/Challenge-Konzept wäre langfristig besser. Das ist kein DDoS-Schutz auf Netzwerkebene.
+The main entry point of the backend.
 
-## 3. Installation auf dem Oracle-Server
+It loads the configuration, initializes the database, starts the HTTP server, and handles application shutdown.
 
-### A. Auf Kali (lokales Terminal, nicht in der SSH-Sitzung)
+Most of the application logic is located inside the `src/` directory.
 
-Wenn das heruntergeladene Archiv `Merdo-Backend-v2.zip` in Downloads liegt:
+### Application
+
+`src/app.js`
+
+This is where the different parts of the backend come together.
+
+It connects the routes, middleware, services, database, and error-handling logic into a single Express application.
+
+If you want to understand how the backend processes incoming requests, this is a good place to start.
+
+### Configuration
+
+`src/config/env.js`
+
+Responsible for loading and validating environment variables, database paths, server settings, trusted origins, and other application configuration.
+
+Sensitive configuration values should always be stored locally inside a `.env` file and should never be committed to GitHub.
+
+### Database
+
+`src/db/`
+
+This directory contains everything related to the SQLite database.
+
+| File | Purpose |
+| --- | --- |
+| `database.js` | Opens and configures the SQLite database |
+| `migrations.js` | Applies database structure updates |
+| `schema.sql` | Defines database tables and indexes |
+
+If you want to introduce new database tables, expand the user system, or store additional application data, start here.
+
+### Middleware
+
+`src/middleware/`
+
+Middleware processes incoming requests before they reach the actual application routes.
+
+| File | Purpose |
+| --- | --- |
+| `authorization.js` | Checks authentication and user permissions |
+| `security.js` | Handles security headers, request limits, and origin validation |
+| `session.js` | Manages user sessions and session cookies |
+
+These modules are especially important when introducing new routes or protected features.
+
+### Routes
+
+`src/routes/`
+
+Routes define how the backend responds to incoming HTTP requests.
+
+| File | Purpose |
+| --- | --- |
+| `auth.routes.js` | Registration, login, logout, and authentication status |
+| `api.routes.js` | Application API endpoints |
+| `admin.routes.js` | Restricted administrative endpoints |
+| `pages.routes.js` | Public and authenticated website content |
+
+If you want to create a new API endpoint, this directory is usually the best place to begin.
+
+### Services
+
+`src/services/`
+
+Services contain reusable application logic.
+
+| File | Purpose |
+| --- | --- |
+| `concurrency.js` | Limits concurrent resource-intensive operations |
+| `fingerprint.js` | Handles optional device-related telemetry |
+| `logging.js` | Manages application and security logs |
+| `password.js` | Handles password hashing and verification |
+| `retention.js` | Removes outdated logs according to configured retention periods |
+
+Keeping this logic separate from the routes makes the application easier to maintain and extend.
+
+### Utilities
+
+`src/utils/`
+
+Contains reusable helper functions used throughout the backend.
+
+- `http.js` – HTTP-related helper functions and error handling.
+- `validation.js` – Input validation for application requests.
+
+## How Authentication Works
+
+The application uses session-based authentication.
+
+A typical login request follows this process:
+
+```text
+Browser
+   |
+   v
+Express Application
+   |
+   v
+Security Middleware
+   |
+   v
+Authentication Route
+   |
+   v
+Input Validation
+   |
+   v
+Database
+   |
+   v
+Password Verification
+   |
+   v
+Session Creation
+   |
+   v
+Response to Browser
+```
+
+Passwords are hashed using Argon2id instead of being stored as plain text.
+
+Authentication status and user permissions are checked on the server side.
+
+The current implementation uses regular user accounts and administrative roles.
+
+## API Overview
+
+### Authentication
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/auth/register` | Processes account registration |
+| POST | `/auth/login` | Authenticates a user |
+| POST | `/auth/logout` | Ends the current session |
+| GET | `/auth/whoami` | Returns the current authentication status |
+
+### Application API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/api/fingerprint` | Processes optional device telemetry |
+
+Device telemetry is disabled by default and should only be enabled when appropriate privacy requirements have been considered.
+
+### Administrative API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/admin/security/top-ips` | Overview of recent request activity |
+| GET | `/admin/security/top-fingerprints` | Fingerprint statistics |
+| GET | `/admin/security/top-devices` | Device statistics |
+| GET | `/admin/security/device/:deviceId` | Information about a specific device |
+
+Administrative endpoints require an authenticated account with administrator permissions.
+
+## Getting Started
+
+### Requirements
+
+Make sure you have the following installed:
+
+- Node.js 22.16.0 or newer
+- npm
+- Git
+
+Some dependencies may also require native build tools, depending on your operating system.
+
+### 1. Clone the Repository
 
 ```bash
-sudo scp -i ~/Downloads/ssh-key-2026-03-16.key \
-  ~/Downloads/Merdo-Backend-v2.zip ubuntu@130.162.249.205:/home/ubuntu/
-sudo ssh -i ~/Downloads/ssh-key-2026-03-16.key ubuntu@130.162.249.205
+git clone https://github.com/kekekekeldod-jpg/Cybersecurity.git
+cd Cybersecurity
 ```
 
-Wenn du deinen SSH-Schlüssel ohne `sudo` lesen kannst, ist `sudo` auf Kali nicht erforderlich. Niemals den privaten Schlüssel auf den Server kopieren.
+### 2. Prepare the Project Structure
 
-### B. Auf Oracle (als ubuntu)
+The backend expects the public frontend and protected content to be stored in separate directories.
+
+```text
+Cybersecurity/
+├── Backend/
+├── Frontend/
+└── Protected/
+```
+
+If the cloned repository contains `Frontend/protected/` instead of a separate `Protected/` directory, move it locally before starting the backend:
 
 ```bash
-umask 077
-mkdir -m 700 ~/merdo-backend-v2
-python3 -m zipfile -e ~/Merdo-Backend-v2.zip ~/merdo-backend-v2
-cd ~/merdo-backend-v2/Backend
-cat README.md
-cat SECURITY.md
+mv Frontend/protected Protected
 ```
 
-Wenn du die Änderungen einschließlich Retention akzeptierst:
+Only run this command if `Protected/` does not already exist.
+
+Protected content must not be served directly through the public frontend directory.
+
+### 3. Install Dependencies
 
 ```bash
-bash deploy.sh --apply
+cd Backend
+npm install
 ```
 
-Das Skript prüft PM2, Pfade, Node-Version, Webroots und verfügbare Ressourcen. Es bereitet die Abhängigkeiten **vor** der Unterbrechung des Dienstes vor und verwendet die bestehende Lockdatei als Ausgangsbasis. `npm install`, `npm audit`, Syntax-, SQL- und Integrationstests müssen erfolgreich sein, bevor PM2 gestoppt wird. Bei fehlendem npm-Netzzugang oder Audit-Funden wird vor der Umschaltung abgebrochen. Keine automatischen `npm audit fix --force`-Upgrades.
+### 4. Configure the Environment
 
-Danach wird das alte Backend gestoppt, die `.env` und `data/` kopiert, SQLite `quick_check` durchgeführt, das alte Verzeichnis außerhalb des Projekts in `$HOME/merdo-backend-v1-XXXXXXXX/Backend` verschoben und die neue Version am gleichen Pfad aktiviert. PM2 behält den bisherigen Einstiegspunkt. Es folgt ein lokaler Health-Check. Das Skript meldet den konkreten Backup-Pfad. Nginx und Oracle-Firewall bleiben unverändert.
+Create a local `.env` file inside the `Backend/` directory.
 
-**Wenn ein Schritt fehlschlägt:** Fehlermeldung lesen. Das Skript versucht vor dem Umschalten den alten Dienst wieder zu starten. Nach erfolgreicher Verzeichnisumschaltung erfolgt absichtlich kein automatischer DB-Rollback, da schon neue produktive Schreibvorgänge stattgefunden haben könnten. Es bleiben Arbeits- und Backup-Verzeichnisse für die Fehlersuche erhalten.
-
-## 4. Produktive Kontrolle
+Generate your own random session secret:
 
 ```bash
-cd /srv/merdo/cy24/Backend
-pm2 list
-pm2 logs backend --lines 50 --nostream
-curl -I https://merdocyb25.com/index.html
-curl -sS https://merdocyb25.com/auth/whoami
-curl -sS -o /dev/null -w '%{http_code}\n' https://merdocyb25.com/admin/security/top-ips
-npm audit --omit=dev
+openssl rand -hex 32
 ```
 
-Erwartet: öffentliche Seite 200, `whoami` ohne Cookie `{"ok":false}`, Admin-API ohne Anmeldung 401. Im Browser mit einem bestehenden Konto anmelden; geschützte Seite und Assets prüfen, anschließend `whoami` und Admin-API aufrufen. Normales Konto: Admin-API 403; Admin-Konto: 200. Abmelden: `whoami` wieder false. Fehlermeldungen des Frontends überprüfen. Die Integrationstests verwenden ausschließlich temporäre Testdaten, nie die produktive DB.
+Example configuration for local development:
 
-## 5. Empfohlene kleine Frontend-Anpassung (nicht automatisch vorgenommen)
+```dotenv
+SESSION_SECRET=replace_with_your_generated_secret
+PORT=3000
+DB_PATH=data/user.db
+TRUSTED_ORIGINS=https://localhost:8443
 
-In `Frontend/register/register.js` im erfolgreichen Registrierungszweig:
+FINGERPRINT_ENABLED=false
 
-```javascript
-// Vorher:
-text: "Registriert! Jetzt logge dich bitte ein.",
-// Nachher:
-text: res.message || "Anfrage verarbeitet. Bitte versuche dich anzumelden.",
+ACCESS_LOG_DAYS=30
+LOGIN_LOG_DAYS=90
+FINGERPRINT_DAYS=90
 ```
 
-Die Rückmeldung ist bewusst neutral, damit der Registrierungsendpunkt die Existenz eines Kontos nicht direkt verrät. Die eigentliche E-Mail-Verifizierung und ein Passwort-Reset müssen später gemeinsam mit einer Mail-Infrastruktur implementiert werden. Für Datenschutz außerdem den automatischen `sendFingerprint()`-Aufruf und die unnötige Browser-Fingerprint-Erfassung entfernen, wenn die Telemetrie nicht genutzt wird. Das Backend funktioniert weiterhin mit dem unveränderten Frontend.
+Replace the example session secret with your generated value.
 
-## 6. Rollback ohne Verlust neuer Benutzerkonten
+Never publish your real `.env` file, session secrets, credentials, or database files.
 
-Nur bei Bedarf; die alte Version hat bekannte Sicherheitsprobleme. Die alten DB-Snapshots nicht einfach über die aktuelle Datenbank kopieren. Die folgenden Schritte bewusst einzeln ausführen; bei einem Fehler abbrechen und die vorhandenen Ordner erhalten.
+The SQLite database and its directory are created automatically when the backend starts.
+
+### 5. Start the Backend
 
 ```bash
-LIVE=/srv/merdo/cy24/Backend
-# Den konkreten Pfad aus der deploy.sh-Ausgabe einsetzen:
-OLD="$HOME/merdo-backend-v1-XXXXXXXX/Backend"
-# Vor dem Stoppen prüfen: beide Ordner und beide Datenbanken müssen existieren.
-test -f "$LIVE/data/user.db" && test -f "$OLD/data/user.db" && test -f "$OLD/server.js"
+npm start
 ```
 
-Nur wenn die Prüfung erfolgreich ist:
+Alternatively:
 
 ```bash
-RECOVERY=$(mktemp -d "$HOME/merdo-backend-recovery-XXXXXXXX")
-cd /srv/merdo/cy24
-pm2 stop backend
-mv "$LIVE" "$RECOVERY/Backend-v2"
-mv "$OLD" "$LIVE"
-mv "$LIVE/data" "$RECOVERY/data-v1-snapshot"
-cp -a "$RECOVERY/Backend-v2/data" "$LIVE/data"
-cp -a "$RECOVERY/Backend-v2/.env" "$LIVE/.env"
-chmod 600 "$LIVE/.env"
-pm2 restart backend
+npm run dev
 ```
 
-So bleibt auch der v1-Datenbanksnapshot erhalten und der alte Code nutzt den aktuellen Datenbestand. Die v2-Migration ist additiv; bereits durch Retention entfernte Daten werden durch den Code-Rollback nicht wiederhergestellt. Den Dienst anschließend wie in Abschnitt 4 prüfen. Bei abweichendem DB-Pfad, fehlendem Backup oder anderen Fehlern nicht blind weiterarbeiten.
+The application listens locally on:
 
-## 7. Eigenständig entwickeln und lernen
+```text
+http://127.0.0.1:3000
+```
 
-In der neuen Struktur erst die passende Datei öffnen, z. B. `nano src/routes/auth.routes.js`. Kommentare erklären Zweck und Sicherheitsgrenzen; `import`/`export` verbinden die Module. Nach einer Änderung `npm run check`, `npm test` und bei API-Änderungen `npm run test:integration` ausführen. Erst danach `pm2 restart backend`.
+You can check whether the backend responds with:
 
-Prüfstatus zum Zeitpunkt der Erstellung: Node 22.16.0, Syntaxprüfung aller 23 JS-Dateien erfolgreich; sechs Unit-/SQL-Tests bestanden. `bash -n deploy.sh` erfolgreich. HTTP-Integrationstest nicht ausführbar, da npm-Pakete in der Erstellungsumgebung nicht installiert sind und der Registry-DNS-Zugriff fehlschlug. Kein Test am produktiven Server; kein aktueller vollständiger npm-Audit. Das Installationsskript fordert diese noch offenen Prüfungen ein.
+```bash
+curl http://127.0.0.1:3000/auth/whoami
+```
+
+Without an active session, the expected response is:
+
+```json
+{
+  "ok": false
+}
+```
+
+### HTTPS and Local Development
+
+The backend uses secure session cookies and requires trusted HTTPS origins for requests that modify application state.
+
+For full authentication functionality, configure a local HTTPS reverse proxy using Nginx, Caddy, or a similar solution.
+
+The proxy should forward requests to `127.0.0.1:3000` and correctly set trusted forwarding headers.
+
+Make sure the HTTPS address matches your `TRUSTED_ORIGINS` configuration.
+
+Do not disable security mechanisms just to make local development easier.
+
+## Development Commands
+
+| Command | Description |
+| --- | --- |
+| `npm install` | Installs dependencies |
+| `npm start` | Starts the backend |
+| `npm run dev` | Starts the backend for development |
+| `npm run check` | Checks JavaScript syntax |
+| `npm audit` | Checks dependencies for known vulnerabilities |
+
+The package includes test commands, but the original local test suite is not currently distributed through the public repository.
+
+Contributors are welcome to create and contribute their own tests.
+
+## Where Should I Start Developing?
+
+Here are a few examples of where to begin, depending on what you want to work on.
+
+| I want to... | Start here |
+| --- | --- |
+| Add a new API endpoint | `src/routes/` |
+| Improve authentication | `src/routes/auth.routes.js` |
+| Add user permissions | `src/middleware/authorization.js` |
+| Create a database table | `src/db/schema.sql` |
+| Improve password handling | `src/services/password.js` |
+| Add application settings | `src/config/env.js` |
+| Improve logging | `src/services/logging.js` |
+| Change input validation | `src/utils/validation.js` |
+| Improve session management | `src/middleware/session.js` |
+| Add protected pages | `src/routes/pages.routes.js` |
+
+The project is intentionally modular so that developers can experiment with individual components and gradually understand the complete architecture.
+
+## Security and Privacy
+
+Security is an ongoing process, not a feature that can be considered permanently finished.
+
+The backend currently implements several security mechanisms, including:
+
+- Argon2id password hashing
+- Server-side authorization
+- Session-based authentication
+- Secure HTTP cookies
+- HTTP security headers
+- Request rate limiting
+- Input validation
+- Trusted origin validation
+- Parameterized SQL queries
+- Configurable data retention
+- Separation of public and protected content
+
+These mechanisms help reduce common security risks, but they do not guarantee that the application is free of vulnerabilities.
+
+Features such as multi-factor authentication, email verification, and password recovery are potential areas for future development.
+
+Please use your own test environment when experimenting with security-related functionality.
+
+## Contributing
+
+Contributions, suggestions, improvements, and constructive feedback are always welcome.
+
+You do not need to be an expert in cybersecurity or backend development to contribute.
+
+If you discover a bug, have an idea for a new feature, or find something that could be implemented more efficiently, feel free to participate.
+
+A possible contribution workflow:
+
+1. Fork the repository.
+2. Clone your fork.
+3. Create a new Git branch.
+4. Implement your changes.
+5. Check and test your code locally.
+6. Commit your changes.
+7. Open a pull request.
+
+Please keep your code understandable, respect the existing architecture, and avoid committing personal information or sensitive configuration files.
+
+If you discover a vulnerability, please contact the project maintainer privately instead of publicly sharing sensitive details.
+
+## Future Development
+
+Some ideas for future improvements:
+
+- Multi-factor authentication
+- Email verification
+- Password recovery
+- Improved account management
+- Administrative dashboards
+- Additional automated tests
+- Security monitoring improvements
+- Interactive cybersecurity learning features
+- Additional API functionality
+- Performance optimization
+
+These are ideas rather than a fixed roadmap. Developers are welcome to introduce their own suggestions.
+
+## License
+
+This project is intended to be an open-source learning and development project.
+
+The main project README identifies the MIT License as the intended license. Third-party libraries and assets may be subject to their own licensing terms.
+
+## Author
+
+**(Mertcan) Merdo Kurt**
+
+Full-Stack Developer | Cybersecurity | Creative Coding
+
+GitHub: https://github.com/kekekekeldod-jpg
+
+## Final Words
+
+This project is not meant to be perfect.
+
+It is a place to learn, experiment, make mistakes, improve, and build something meaningful through code.
+
+I believe that sharing knowledge and learning from each other are important parts of becoming a better developer.
+
+Feel free to explore the code, question decisions, suggest improvements, and build something of your own.
+
+> Security is not a product — it's a mindset.
