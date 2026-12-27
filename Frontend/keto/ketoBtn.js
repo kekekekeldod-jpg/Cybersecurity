@@ -20,19 +20,19 @@ ketoBtn.onclick = function() {
 
     ketoCountLabel.textContent = `${countNumber} Tage`;
 
-     console.log("Der Klick hat funktioniert!");
+    console.log("Der KLick hat funktioniert!");
 
      } else {
 
     swal({
     className: "swal-info",
-    title: "Stopp 🫤",
-    text: "Du hast schon bereits geklickt",
+    title: "Stopp 🥳",
+    text: `Am heutigen Tag den, ${today}, hast du schon bereits ${countNumber} Tage hinter dir. Wow, weiter so!`,
     icon: "error",
     button: "Ok",
       });
 
-      console.log("Du hast schon bereits den Tag erfolgreich absolviert");
+     console.log(`Am heutigen Tag den, ${today}, hast du schon bereits ${countNumber} Tage hinter dir. Wow, weiter so!`);
      }
 }
 

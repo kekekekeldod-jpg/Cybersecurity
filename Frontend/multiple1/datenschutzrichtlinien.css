@@ -2,11 +2,11 @@
   --h2-color: ghostwhite; 
   --h3-color: rgb(206, 211, 207); 
   --p-color: rgb(199, 113, 0);
-  --strong-color: rgb(212, 73, 73); 
-  --a-color: #79c490;
+  --strong-color: rgb(158, 67, 67); 
+  --a-color: #2d7543;
   --blur-color:  rgba(44, 42, 146, 0.35);
   --border-color: rgba(255,255,255,.2);
-  --li-color: rgb(95, 155, 87);
+  --li-color: rgb(15, 134, 155);
 }
 
 
@@ -207,6 +207,7 @@ section h3{
 }
 
 section p{
+  font-size: clamp(0.7rem, 2vw, 1rem);
   font-family: 'Sixtyfour';
   font-weight: 900;
   color: var(--p-color);
@@ -223,8 +224,11 @@ section a{
 }
 
 section li{
-  text-decoration: underline;
+  font-size: clamp(0.7rem, 2vw, 1rem);
+  font-family: 'Sixtyfour';
+  font-weight: 900;
   color: var(--li-color);
+  text-decoration: underline rgba(109, 47, 120, 0.372) 2px;
 }
 
 /* Footer */
@@ -260,6 +264,11 @@ footer{
     padding: 7px;
     font-size: 15px;
     color: ghostwhite;
+  }
+
+  .footer-content p a{
+    color: #97a8b7;
+    text-decoration: underline;
   }
   
   .footer-content ul{

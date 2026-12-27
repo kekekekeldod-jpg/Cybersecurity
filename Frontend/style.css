@@ -1527,8 +1527,6 @@
     
     }
     
-    
-    
     .code-img img {
     width: 100%;
     height: auto;
@@ -1738,18 +1736,17 @@
       font-weight: 800;
       color: #740b0b;
       text-decoration: underline;
+      transition: all ease .6s;
     }
 
     .ketoWrapper ul li a:hover{
-      color: #10ebff;
+      color: #401212;
     }
 
     .ketoWrapper p{
       font-size: clamp(0.8rem, 3vw, 1.3rem);
       font-weight: 900;
-      color: rgb(27, 113, 128);
-      line-height: clamp(2rem, 4vw, 7rem);
-      
+      color: rgb(27, 113, 128);      
     }
 
     .ketoWrapper img {
@@ -1758,6 +1755,16 @@
       max-width: clamp(10rem, 40vw, 20rem);
       max-height: auto;
       border-radius: 100px;
+    }
+
+    .ketoLink {
+      display: block;
+      margin-top: 30px;
+    }
+
+    /* ================= Absatzabstände ================= */
+    .ketoWrapper p + p {
+      margin-top: 20px;
     }
     
     @media (max-width:1740px){
