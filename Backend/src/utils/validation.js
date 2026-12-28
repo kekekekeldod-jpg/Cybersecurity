@@ -19,3 +19,101 @@ export function normalizeLoginEmail(value) {
   if (typeof value !== 'string' || Buffer.byteLength(value) > 64 * 1024) return null;
   return value.trim().toLowerCase() || null;
 }
+
+// Genau ein Postfach, keine Adresslisten oder Anzeigenamen.
+export function isMailAddress(value) {
+  if (typeof value !== 'string' || value.length > 254) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const [local, domain] = parts;
+  return local.length <= 64 &&
+    /^[a-z0-9_%+'-]+(?:\.[a-z0-9_%+'-]+)*$/i.test(local) &&
+    domain.includes('.') &&
+    domain.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
+}
+
+export function validateMailParams(input) {
+  const invalid = (field) => ({
+    ok: false,
+    field
+  });
+
+  if (!isRecord(input)) {
+    return invalid('params');
+  }
+
+  const limits = {
+    name: 100,
+    email: 254,
+    phone: 40,
+    date: 16,
+    age: 20,
+    richtung: 20,
+    textarea: 3000
+  };
+
+  const params = {};
+
+  if (Object.keys(input).some(
+    key => !Object.hasOwn(limits, key)
+  )) {
+    return invalid('params');
+  }
+
+  for (const [field, max] of Object.entries(limits)) {
+    const value = input[field];
+
+    if (typeof value !== 'string' || value.length > max) {
+      return invalid(field);
+    }
+
+    if (value.includes('\0')) {
+      return invalid(field);
+    }
+
+    if (field !== 'textarea' && /[\x00-\x1f\x7f]/.test(value)) {
+      return invalid(field);
+    }
+
+    params[field] = value.trim();
+  }
+
+  if (
+    !normalizeEmail(params.email) ||
+    !isMailAddress(params.email)
+  ) {
+    return invalid('email');
+  }
+
+  if (
+    params.phone &&
+    (!/^[+]?[0-9(). -]+$/.test(params.phone) || !/[0-9]/.test(params.phone))
+  ) {
+    return invalid('phone');
+  }
+
+  if (!['', 'unter 18', '18-32', '33-40', 'Über 40'].includes(params.age)) {
+    return invalid('age');
+  }
+
+  if (!['', 'Software', 'Hardware'].includes(params.richtung)) {
+    return invalid('richtung');
+  }
+
+  if (params.date) {
+    const date = new Date(params.date + 'Z');
+
+    if (
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(params.date) ||
+      Number.isNaN(date.getTime()) ||
+      date.toISOString().slice(0, 16) !== params.date
+    ) {
+      return invalid('date');
+    }
+  }
+
+  return {
+    ok: true,
+    params
+  };
+}
