@@ -1770,6 +1770,24 @@
     #contactForm[hidden],
     #mailVerificationForm[hidden] {
     display: none !important;
+    
+    #contactForm #name,
+    #contactForm #email,
+    #contactForm #phone,
+    #mailVerificationCode {
+    background-color: #555667 !important;
+    color: #ffffff !important;
+    caret-color: #ffffff;
+}
+
+    /* Browser-Autofill überschreiben */
+    #contactForm input:-webkit-autofill,
+    #contactForm input:-webkit-autofill:hover,
+    #contactForm input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #555667 inset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #ffffff;
+}
 }
     
     @media (max-width:1740px){
