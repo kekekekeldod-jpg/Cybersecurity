@@ -1,118 +1,185 @@
-let sending = false;
+document.addEventListener("DOMContentLoaded", () => {
 
-async function sendMail(form) {
-  if (sending) return;
+  const form = document.getElementById("contactForm");
 
-  sending = true;
-
-  const button = form.querySelector(
-    'button[type="submit"], input[type="submit"]'
+  const verificationForm = document.getElementById(
+    "mailVerificationForm"
   );
 
-  if (button) button.disabled = true;
+  const codeInput = document.getElementById(
+    "mailVerificationCode"
+  );
 
-  try {
-    const params = {
-      name: document.querySelector('#name').value,
-      email: document.querySelector('#email').value.trim(),
-      phone: document.querySelector('#phone').value,
-      date: document.querySelector('#date').value,
-      age: document.querySelector('#age').value,
-      richtung: document.querySelector('#richtung').value,
-      textarea: document.querySelector('#textarea').value
-    };
+  const cancelButton = document.getElementById(
+    "cancelMailVerification"
+  );
 
-    // Clientseitige Validierung
-    const isValidEmail =
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(params.email);
+  if (!form || !verificationForm || !codeInput || !cancelButton) {
+    return;
+  }
 
-    if (!isValidEmail) {
-      swal({
-        title: 'Schade 🫤',
-        text: 'Bitte gib eine gültige E-Mail-Adresse ein.',
-        icon: 'error',
-        button: 'Ok'
-      });
+  let pendingId = null;
+  let sending = false;
 
-      return;
-    }
-
-    // Anfrage an unsere eigene API
-    const response = await fetch('/api/email/send', {
-      method: 'POST',
+  // HTTP-Anfragen an unser eigenes Backend
+  async function postJson(url, payload) {
+    const response = await fetch(url, {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json'
+        "Content-Type": "application/json"
       },
-      body: JSON.stringify(params)
+      body: JSON.stringify(payload)
     });
 
     const data = await response.json().catch(() => null);
 
-    // HTTP-Fehler behandeln
-    if (!response.ok || data?.ok !== true) {
+    return { response, data };
+  }
 
-      let message = 'Senden fehlgeschlagen.';
+  function showError(text) {
+    swal({
+      title: "Fehler",
+      text,
+      icon: "error",
+      button: "Ok"
+    });
+  }
 
-      switch (response.status) {
-        case 400:
-          message = 'Bitte überprüfe deine Eingaben.';
-          break;
+  function resetVerification() {
+    pendingId = null;
+    verificationForm.reset();
+    verificationForm.hidden = true;
+    form.hidden = false;
+  }
 
-        case 429:
-          message = 'Zu viele Anfragen. Bitte warte etwas.';
-          break;
+  // Schritt 1: Bestätigungscode anfordern
+  form.addEventListener("submit", async (event) => {
 
-        case 502:
-        case 503:
-          message = 'Der Mail-Service ist derzeit nicht verfügbar.';
-          break;
-      }
+    event.preventDefault();
 
-      swal({
-        title: 'Fehler',
-        text: message,
-        icon: 'error',
-        button: 'Ok'
-      });
+    if (sending || pendingId) return;
 
+    const params = {
+      name: document.querySelector("#name").value,
+      email: document.querySelector("#email").value.trim(),
+      phone: document.querySelector("#phone").value,
+      date: document.querySelector("#date").value,
+      age: document.querySelector("#age").value,
+      richtung: document.querySelector("#richtung").value,
+      textarea: document.querySelector("#textarea").value
+    };
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(params.email)) {
+      showError("Bitte gib eine gültige E-Mail-Adresse ein.");
       return;
     }
 
-    // Nur bei erfolgreichem Versand zurücksetzen
-    form.reset();
+    sending = true;
 
-    swal({
-      title: 'Sehr gut 🙂',
-      text: 'Deine Anfrage wurde zum Versand angenommen.',
-      icon: 'success',
-      button: 'Ok'
-    });
+    try {
+      const { response, data } = await postJson(
+        "/api/email/send",
+        params
+      );
 
-  } catch (error) {
-    console.error('Anfrage fehlgeschlagen:', error);
+      if (response.status === 429) {
+        showError("Zu viele Anfragen. Bitte warte etwas.");
+        return;
+      }
 
-    swal({
-      title: 'Fehler',
-      text: 'Die Anfrage konnte nicht verarbeitet werden.',
-      icon: 'error',
-      button: 'Ok'
-    });
+      if (
+        response.status !== 202 ||
+        data?.verificationRequired !== true ||
+        typeof data.requestId !== "string"
+      ) {
+        showError("Bestätigungscode konnte nicht gesendet werden.");
+        return;
+      }
 
-  } finally {
-    sending = false;
+      pendingId = data.requestId;
 
-    if (button) button.disabled = false;
-  }
-}
+      form.hidden = true;
+      verificationForm.hidden = false;
 
-document.addEventListener('DOMContentLoaded', () => {
-  const form = document.getElementById('contactForm');
+      codeInput.focus();
 
-  if (!form) return;
+    } catch {
+      showError("Die Anfrage konnte nicht abgeschlossen werden.");
+    } finally {
+      sending = false;
+    }
+  });
 
-  form.addEventListener('submit', (event) => {
+  // Schritt 2: Bestätigungscode überprüfen
+  verificationForm.addEventListener("submit", async (event) => {
+
     event.preventDefault();
 
-    sendMail(form);
+    if (sending || !pendingId) return;
+
+    const code = codeInput.value.trim();
+
+    if (!/^[0-9]{6}$/.test(code)) {
+      showError("Bitte gib einen sechsstelligen Code ein.");
+      return;
+    }
+
+    sending = true;
+
+    try {
+      const { response, data } = await postJson(
+        "/api/email/confirm",
+        {
+          requestId: pendingId,
+          code
+        }
+      );
+
+      if (response.status === 400) {
+        showError("Der Code ist ungültig oder abgelaufen.");
+        return;
+      }
+
+      if (response.status === 429) {
+        showError("Versandlimit erreicht. Bitte warte etwas.");
+        return;
+      }
+
+      if (response.status === 502) {
+        resetVerification();
+        showError("Versand fehlgeschlagen. Bitte starte erneut.");
+        return;
+      }
+
+      if (!response.ok || data?.ok !== true) {
+        showError("Die E-Mail konnte nicht gesendet werden.");
+        return;
+      }
+
+      form.reset();
+      resetVerification();
+
+      swal({
+        title: "Sehr gut 🙂",
+        text: "Deine E-Mail wurde erfolgreich zum Versand angenommen.",
+        icon: "success",
+        button: "Ok"
+      });
+
+    } catch {
+      showError("Der Versandstatus konnte nicht ermittelt werden.");
+    } finally {
+      sending = false;
+    }
   });
+
+  // Bestätigungsvorgang abbrechen
+  cancelButton.addEventListener("click", () => {
+    if (sending) return;
+
+    resetVerification();
+  });
+
 });
