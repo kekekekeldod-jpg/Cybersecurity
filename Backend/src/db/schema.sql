@@ -84,3 +84,10 @@ CREATE INDEX IF NOT EXISTS idx_access_logs_created_at ON access_logs(created_at)
 CREATE INDEX IF NOT EXISTS idx_login_logs_timestamp ON login_logs(timestamp);
 CREATE INDEX IF NOT EXISTS idx_fingerprints_user_device ON fingerprints(user_id, device_id);
 CREATE INDEX IF NOT EXISTS idx_blocked_ips_expires ON blocked_ips(expires_at);
+
+  -- Persistentes globales E-Mail-Versandlimit
+CREATE TABLE IF NOT EXISTS mail_send_quota (
+    id INTEGER PRIMARY KEY CHECK(id = 1),
+    utc_day TEXT NOT NULL,
+    attempts INTEGER NOT NULL CHECK(attempts >= 0)
+);

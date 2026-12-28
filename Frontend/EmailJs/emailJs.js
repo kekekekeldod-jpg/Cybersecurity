@@ -1,61 +1,118 @@
-emailjs.init("NC1PPG_x1vkOSABdg");
+let sending = false;
 
-function sendMail() {
-  const params = {
-    name: document.querySelector("#name").value,
-    email: document.querySelector("#email").value,
-    phone: document.querySelector("#phone").value,
-    date: document.querySelector("#date").value,
-    age: document.querySelector("#age").value,
-    richtung: document.querySelector("#richtung").value,
-    textarea: document.querySelector("#textarea").value,
-  };
+async function sendMail(form) {
+  if (sending) return;
 
-  const email = params.email.trim();
+  sending = true;
 
-  if (!email || !isValidEmail(email)) {
+  const button = form.querySelector(
+    'button[type="submit"], input[type="submit"]'
+  );
+
+  if (button) button.disabled = true;
+
+  try {
+    const params = {
+      name: document.querySelector('#name').value,
+      email: document.querySelector('#email').value.trim(),
+      phone: document.querySelector('#phone').value,
+      date: document.querySelector('#date').value,
+      age: document.querySelector('#age').value,
+      richtung: document.querySelector('#richtung').value,
+      textarea: document.querySelector('#textarea').value
+    };
+
+    // Clientseitige Validierung
+    const isValidEmail =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(params.email);
+
+    if (!isValidEmail) {
+      swal({
+        title: 'Schade 🫤',
+        text: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+        icon: 'error',
+        button: 'Ok'
+      });
+
+      return;
+    }
+
+    // Anfrage an unsere eigene API
+    const response = await fetch('/api/email/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    });
+
+    const data = await response.json().catch(() => null);
+
+    // HTTP-Fehler behandeln
+    if (!response.ok || data?.ok !== true) {
+
+      let message = 'Senden fehlgeschlagen.';
+
+      switch (response.status) {
+        case 400:
+          message = 'Bitte überprüfe deine Eingaben.';
+          break;
+
+        case 429:
+          message = 'Zu viele Anfragen. Bitte warte etwas.';
+          break;
+
+        case 502:
+        case 503:
+          message = 'Der Mail-Service ist derzeit nicht verfügbar.';
+          break;
+      }
+
+      swal({
+        title: 'Fehler',
+        text: message,
+        icon: 'error',
+        button: 'Ok'
+      });
+
+      return;
+    }
+
+    // Nur bei erfolgreichem Versand zurücksetzen
+    form.reset();
+
     swal({
-      title: "Schade 🫤",
-      text: "Bitte gebe eine gültige E-Mail ein.",
-      icon: "error",
-      button: "Ok",
+      title: 'Sehr gut 🙂',
+      text: 'Deine Anfrage wurde zum Versand angenommen.',
+      icon: 'success',
+      button: 'Ok'
     });
-    return;
+
+  } catch (error) {
+    console.error('Anfrage fehlgeschlagen:', error);
+
+    swal({
+      title: 'Fehler',
+      text: 'Die Anfrage konnte nicht verarbeitet werden.',
+      icon: 'error',
+      button: 'Ok'
+    });
+
+  } finally {
+    sending = false;
+
+    if (button) button.disabled = false;
   }
-
-  emailjs
-    .send("service_n794xlw", "template_a7cz5dp", params)
-    .then((res) => {
-      swal({
-        title: "Sehr gut 🙂",
-        text: "Du hast es erfolgreich gesendet",
-        icon: "info",
-        button: "Ok",
-      });
-    })
-    .catch((error) => {
-      console.error(error);
-      swal({
-        title: "Fehler",
-        text: "Senden fehlgeschlagen",
-        icon: "error",
-      });
-    })
-    .finally(() => {
-      document.querySelector("form").reset();
-    });
 }
 
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('contactForm');
 
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("contactForm");
   if (!form) return;
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault(); // verhindert Reload/URL-Query
-    sendMail();
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    sendMail(form);
   });
 });

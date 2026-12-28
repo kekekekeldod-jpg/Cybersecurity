@@ -21,6 +21,11 @@
     "express": "4.22.3",
     "express-rate-limit": "8.7.6",
     "express-session": "^1.19.0",
-    "helmet": "^8.1.0"
+    "helmet": "^8.1.0",
+    "nodemailer": "^11.4.1"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "argon2@0.44.0": true
   }
 }
