@@ -20,6 +20,18 @@ export function normalizeLoginEmail(value) {
   return value.trim().toLowerCase() || null;
 }
 
+// Genau ein Postfach, keine Adresslisten oder Anzeigenamen.
+export function isMailAddress(value) {
+  if (typeof value !== 'string' || value.length > 254) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const [local, domain] = parts;
+  return local.length <= 64 &&
+    /^[a-z0-9_%+'-]+(?:\.[a-z0-9_%+'-]+)*$/i.test(local) &&
+    domain.includes('.') &&
+    domain.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
+}
+
 export function validateMailParams(input) {
   const invalid = (field) => ({
     ok: false,
@@ -68,19 +80,19 @@ export function validateMailParams(input) {
 
   if (
     !normalizeEmail(params.email) ||
-    !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$/.test(params.email)
+    !isMailAddress(params.email)
   ) {
     return invalid('email');
   }
 
   if (
     params.phone &&
-    !/^[+0-9(). -]+$/.test(params.phone)
+    (!/^[+]?[0-9(). -]+$/.test(params.phone) || !/[0-9]/.test(params.phone))
   ) {
     return invalid('phone');
   }
 
-  if (!['', 'unter 18', '18-32', 'Über 40'].includes(params.age)) {
+  if (!['', 'unter 18', '18-32', '33-40', 'Über 40'].includes(params.age)) {
     return invalid('age');
   }
 

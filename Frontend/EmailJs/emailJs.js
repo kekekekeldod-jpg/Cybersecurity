@@ -1,291 +1,177 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener('DOMContentLoaded', () => {
+  const byId = id => document.getElementById(id);
+  const contact = byId('contactForm');
+  const verify = byId('mailVerificationForm');
+  const code = byId('mailVerificationCode');
+  const back = byId('cancelMailVerification');
+  if (!contact || !verify || !code || !back) return;
 
-  const form = document.getElementById("contactForm");
-  const verificationForm = document.getElementById("mailVerificationForm");
-  const codeInput = document.getElementById("mailVerificationCode");
-  const cancelButton = document.getElementById("cancelMailVerification");
+  const fields = ['name', 'email', 'phone', 'date', 'age', 'richtung', 'textarea'];
+  let pending = null;
+  let timer;
+  let busy = false;
 
-  if (!form || !verificationForm || !codeInput || !cancelButton) {
-    return;
+  function status(form, message = '', success = false) {
+    const line = form.querySelector('.mail-status');
+    line.classList.toggle('success', success);
+    line.textContent = message;
   }
 
-  let pendingId = null;
-  let sending = false;
-
-  // POST-Anfragen an unser eigenes Backend
-  async function postJson(url, payload) {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    const data = await response.json().catch(() => null);
-
-    return { response, data };
+  function invalid(field, message) {
+    field.setAttribute('aria-invalid', 'true');
+    status(field.form, message);
+    field.focus();
   }
 
-  // Fehlermeldung
-  function showError(text) {
-    swal({
-      title: "Fehler",
-      text,
-      icon: "error",
-      button: "Ok"
+  for (const form of [contact, verify]) {
+    form.addEventListener('input', event => {
+      event.target.removeAttribute('aria-invalid');
+      status(form);
     });
   }
 
-  // Eingabefelder für Fehlermeldungen übersetzen
-  function getFieldName(field) {
-    const fields = {
-      name: "Name",
-      email: "E-Mail-Adresse",
-      phone: "Telefonnummer",
-      date: "Datum und Uhrzeit",
-      age: "Altersgruppe",
-      richtung: "Interessensbereich",
-      textarea: "Nachricht"
-    };
-
-    return Object.hasOwn(fields, field)
-      ? fields[field]
-      : "Formular";
-  }
-
-  // Bestätigungsvorgang zurücksetzen
-  function resetVerification() {
-    pendingId = null;
-    verificationForm.reset();
-    verificationForm.hidden = true;
-    form.hidden = false;
-  }
-
-  // Mehrfaches Absenden verhindern
-  function setSending(status) {
-    sending = status;
-
-    const buttons = [
-      ...form.querySelectorAll(
-        'button[type="submit"], input[type="submit"], button:not([type])'
-      ),
-      ...verificationForm.querySelectorAll("button")
-    ];
-
-    buttons.forEach(button => {
-      button.disabled = status;
-    });
-  }
-
-  // -------------------------------------
-  // SCHRITT 1: Bestätigungscode anfordern
-  // -------------------------------------
-
-  form.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    if (sending || pendingId) return;
-
-    const params = {
-      name: document.querySelector("#name").value.trim(),
-      email: document.querySelector("#email").value.trim(),
-      phone: document.querySelector("#phone").value.trim(),
-      date: document.querySelector("#date").value,
-      age: document.querySelector("#age").value,
-      richtung: document.querySelector("#richtung").value,
-      textarea: document.querySelector("#textarea").value.trim()
-    };
-
-    // E-Mail-Adresse überprüfen
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(params.email)) {
-      showError("Bitte gib eine gültige E-Mail-Adresse ein.");
-      return;
+  function lock(value) {
+    busy = value;
+    back.disabled = value;
+    for (const form of [contact, verify]) {
+      const button = form.querySelector('[type=submit]');
+      button.disabled = value || (form === verify && !pending);
+      form.setAttribute('aria-busy', String(value));
+      for (const field of form.querySelectorAll('input,textarea,select')) field.disabled = value;
+      button.textContent = form === contact
+        ? (value ? 'Code wird angefordert …' : 'Code anfordern')
+        : (value ? 'Wird gesendet …' : 'Bestätigen und senden');
     }
+  }
 
-    // Telefonnummer überprüfen
-    const phonePattern = /^[+0-9(). -]+$/;
-
-    if (params.phone && !phonePattern.test(params.phone)) {
-      showError("Bitte gib eine gültige Telefonnummer ein.");
-      return;
+  function countdown() {
+    if (!pending) return;
+    const left = Math.max(0, Math.ceil((pending.until - Date.now()) / 1000));
+    const time = [Math.floor(left / 60), left % 60].map(n => String(n).padStart(2, '0')).join(':');
+    byId('mailTime').textContent = 'Code gültig für ' + time + ' Minuten';
+    if (!left && !busy) {
+      clearInterval(timer);
+      pending = null;
+      code.value = '';
+      byId('mailTime').textContent = 'Code abgelaufen. Fordere im Formular einen neuen Code an.';
+      status(verify);
+      lock(false);
+      code.disabled = true;
     }
+  }
 
-    setSending(true);
+  function showContact(message = '', success = false) {
+    clearInterval(timer);
+    pending = null;
+    verify.reset();
+    code.removeAttribute('aria-invalid');
+    byId('mailRecipient').textContent = '';
+    verify.hidden = true;
+    contact.hidden = false;
+    status(verify);
+    status(contact, message, success);
+    if (!success) byId('email').focus();
+    else contact.querySelector('button').focus();
+  }
 
-    try {
-      const { response, data } = await postJson(
-        "/api/email/send",
-        params
-      );
+  back.addEventListener('click', () => { if (!busy) showContact(); });
 
-      // Ungültige Formulareingabe
-      if (response.status === 400) {
-        const field = getFieldName(data?.field);
-
-        showError(`Bitte überprüfe folgendes Feld: ${field}`);
-        return;
-      }
-
-      // Rate-Limit erreicht
-      if (response.status === 429) {
-        showError(
-          "Zu viele Anfragen. Bitte versuche es später erneut."
-        );
-        return;
-      }
-
-      // Mail-Service nicht verfügbar
-      if (response.status === 503) {
-        showError(
-          "Der E-Mail-Service ist momentan nicht verfügbar."
-        );
-        return;
-      }
-
-      // SMTP-Versand fehlgeschlagen
-      if (response.status === 502) {
-        showError(
-          "Der Bestätigungscode konnte nicht verschickt werden."
-        );
-        return;
-      }
-
-      // Antwort des Backends kontrollieren
-      if (
-        response.status !== 202 ||
-        data?.ok !== true ||
-        data?.verificationRequired !== true ||
-        typeof data.requestId !== "string"
-      ) {
-        showError(
-          "Die Bestätigungsanfrage konnte nicht verarbeitet werden."
-        );
-        return;
-      }
-
-      // Request-ID nur temporär im Browser speichern
-      pendingId = data.requestId;
-
-      // Kontaktformular ausblenden
-      form.hidden = true;
-
-      // Bestätigungsformular anzeigen
-      verificationForm.hidden = false;
-
-      codeInput.focus();
-
-    } catch {
-      showError(
-        "Die Anfrage konnte nicht abgeschlossen werden. " +
-        "Bitte überprüfe deine Verbindung."
-      );
-    } finally {
-      setSending(false);
+  // Den Code als Text behandeln, damit führende Nullen erhalten bleiben.
+  code.addEventListener('input', () => {
+    code.value = code.value.replace(/\D/g, '').slice(0, 6);
+  });
+  code.addEventListener('paste', event => {
+    const value = event.clipboardData?.getData('text').replace(/[\s-]/g, '');
+    if (/^\d{6}$/.test(value)) {
+      event.preventDefault();
+      code.value = value;
+      code.dispatchEvent(new Event('input', { bubbles: true }));
     }
   });
 
-  // -------------------------------------
-  // SCHRITT 2: Bestätigungscode überprüfen
-  // -------------------------------------
-
-  verificationForm.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    if (sending || !pendingId) return;
-
-    const code = codeInput.value.trim();
-
-    // Ausschließlich sechs Zahlen erlauben
-    if (!/^[0-9]{6}$/.test(code)) {
-      showError("Bitte gib einen sechsstelligen Code ein.");
-      return;
-    }
-
-    setSending(true);
-
+  async function send(form, endpoint, payload) {
+    lock(true);
+    status(form);
+    let response, data;
     try {
-      const { response, data } = await postJson(
-        "/api/email/confirm",
-        {
-          requestId: pendingId,
-          code
-        }
-      );
-
-      // Code ungültig oder abgelaufen
-      if (response.status === 400) {
-        codeInput.value = "";
-
-        showError(
-          "Der Bestätigungscode ist ungültig oder abgelaufen."
-        );
-        return;
-      }
-
-      // Zu viele Versuche
-      if (response.status === 429) {
-        showError(
-          "Das Versandlimit wurde erreicht. Bitte warte etwas."
-        );
-        return;
-      }
-
-      // Mail-Service nicht verfügbar
-      if (response.status === 503) {
-        showError(
-          "Der E-Mail-Service ist momentan nicht verfügbar."
-        );
-        return;
-      }
-
-      // SMTP-Versand fehlgeschlagen
-      if (response.status === 502) {
-        resetVerification();
-
-        showError(
-          "Der Versand ist fehlgeschlagen. Bitte starte erneut."
-        );
-        return;
-      }
-
-      if (!response.ok || data?.ok !== true) {
-        showError("Die E-Mail konnte nicht gesendet werden.");
-        return;
-      }
-
-      // Formular erst nach erfolgreichem Versand leeren
-      form.reset();
-      resetVerification();
-
-      swal({
-        title: "Sehr gut 🙂",
-        text: "Deine E-Mail wurde erfolgreich zum Versand angenommen.",
-        icon: "success",
-        button: "Ok"
+      response = await fetch('/api/email/' + endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(60000)
       });
-
+      data = await response.json().catch(() => null);
     } catch {
-      showError(
-        "Der Versandstatus konnte nicht ermittelt werden."
-      );
+      status(form, 'Keine Antwort vom Server. Prüfe dein Postfach, bevor du es erneut versuchst.');
+      return;
     } finally {
-      setSending(false);
+      lock(false);
     }
+
+    if (response.status === 429) {
+      if (data?.dailyLimit) return showContact('Das Tageslimit ist erreicht. Bitte versuche es morgen erneut.');
+      return status(form, 'Zu viele Versuche. Bitte warte bis zu 15 Minuten.');
+    }
+    if (response.status === 403) return status(form, 'Öffne das Formular über https://merdocyb25.com und versuche es erneut.');
+    if (response.status === 503) return status(form, 'Der Mailversand ist vorübergehend nicht verfügbar.');
+    if (response.status === 400 && form === contact) {
+      const field = fields.includes(data?.field) && byId(data.field);
+      if (field) return invalid(field, 'Bitte prüfe das Feld „' + field.labels[0].firstChild.textContent.trim() + '“.');
+      return status(form, 'Bitte überprüfe deine Angaben.');
+    }
+    if (response.status === 400 && form === verify) {
+      code.value = '';
+      if (data?.retryable === false) return showContact('Dieser Code ist nicht mehr gültig. Fordere einen neuen an.');
+      return invalid(code, 'Prüfe den Code in der E-Mail und versuche es erneut.');
+    }
+    if (response.status === 502) return showContact('Versand fehlgeschlagen. Prüfe dein Postfach, bevor du einen neuen Code anforderst.');
+    if (form === contact && response.status === 202 && data?.ok === true &&
+        data.verificationRequired && typeof data.requestId === 'string') {
+      const seconds = Number.isFinite(data.expiresIn) ? data.expiresIn : 900;
+      pending = { id: data.requestId, until: Date.now() + seconds * 1000 };
+      byId('mailRecipient').textContent = payload.email;
+      contact.hidden = true;
+      verify.hidden = false;
+      lock(false);
+      timer = setInterval(countdown, 1000);
+      countdown();
+      code.focus({ preventScroll: true });
+      verify.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (form === verify && response.status === 200 && data?.ok === true) {
+      contact.reset();
+      return showContact('Deine Angaben wurden zum Versand angenommen. Prüfe dein Postfach und den Spamordner.', true);
+    }
+    status(form, 'Der Versandstatus ist unklar. Prüfe dein Postfach, bevor du es erneut versuchst.');
+  }
+
+  contact.addEventListener('submit', event => {
+    event.preventDefault();
+    if (busy || pending) return;
+    const params = Object.fromEntries(fields.map(id => [id, byId(id).value.trim()]));
+    const [local, domain] = params.email.split('@');
+    if (!byId('email').validity.valid || local.length > 64 ||
+        !/^[a-z0-9_%+'-]+(?:\.[a-z0-9_%+'-]+)*$/i.test(local) || !domain?.includes('.')) {
+      return invalid(byId('email'), 'Gib eine gültige E-Mail-Adresse ein, auf die du Zugriff hast.');
+    }
+    if (params.phone && (!/^\+?[0-9(). -]+$/.test(params.phone) || !/\d/.test(params.phone))) {
+      return invalid(byId('phone'), 'Gib eine Telefonnummer ohne Buchstaben ein oder lass das Feld leer.');
+    }
+    if (!byId('date').validity.valid || params.date.length > 16) {
+      return invalid(byId('date'), 'Bitte gib Datum und Uhrzeit vollständig an oder lass das Feld leer.');
+    }
+    send(contact, 'send', params);
   });
 
-  // -------------------------------------
-  // Bestätigungsvorgang abbrechen
-  // -------------------------------------
-
-  cancelButton.addEventListener("click", () => {
-    if (sending) return;
-
-    resetVerification();
+  verify.addEventListener('submit', event => {
+    event.preventDefault();
+    if (busy || !pending) return;
+    countdown();
+    if (!pending) return;
+    if (!/^\d{6}$/.test(code.value)) return invalid(code, 'Gib alle sechs Ziffern ein.');
+    send(verify, 'confirm', { requestId: pending.id, code: code.value });
   });
 
+  lock(false);
 });

@@ -121,7 +121,7 @@ export function createMailVerification(db, secret) {
 
         return {
           ok: false,
-          reason: 'INVALID_CODE',
+          reason: pending.attempts >= 4 ? 'ATTEMPTS_EXHAUSTED' : 'INVALID_CODE',
           recipient: pending.recipient
         };
       }

@@ -36,7 +36,7 @@ if (window.innerWidth > 1050 && !navigator.userAgent.match(/iPad|Macintoshi/i))
   sr.reveal('.uber-text', {delay:200, origin:'bottom'});
   sr.reveal('.not', { delay: 200, origin:'left'});
   sr.reveal('.anmelde', {delay:200, origin:'bottom'});
-  sr.reveal('form', {delay:200, origin:'bottom'});
+  sr.reveal('form:not(#mailVerificationForm):not(#contactForm)', {delay:200, origin:'bottom'});
   sr.reveal('.abo', {delay:200, origin:'bottom'});
   sr.reveal('.all-buttons', {delay:200, origin:'top'});
   sr.reveal('.heading-effekt p', {delay:200, scale: 2});

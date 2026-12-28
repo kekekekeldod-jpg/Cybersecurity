@@ -357,7 +357,7 @@ END OF UPDATE
   <link rel="icon" type="image/png" href="bilder/anonym.png">
   
   <!-- CSS-Datei -->
-  <link rel="stylesheet" type="text/css" href="style.css">
+  <link rel="stylesheet" type="text/css" href="style.css?v=mail3">
   
   <!-- Javascript-Dateien -->
   <script src="js-funktione/scrollreveal.min.js"></script>
@@ -530,82 +530,40 @@ END OF UPDATE
     </section>
       <section id="anmeldung" class="anmeldung">
       <div class="container">
-        <div class="anmelde">
-          <p>Sende hier deine Daten<br>&#8659;</p>
-        </div>
-
-        <form id="contactForm" class="formular" action="#" method="post">
-          <div class="row">
-            <div class="form-group">
-              <input type="text" name="name" class="form-control" id="name" placeholder="Name">
-            </div>
-            
-            <div class="col-md-4 form-group mt-3 mt-md-0">
-              <input type="email" class="form-control" name="email" id="email" placeholder="E-mail">
-            </div>
-
-            <div class="col-md-4 form-group mt-3 mt-md-0">
-              <input type="tel" class="form-control" name="phone" id="phone" placeholder="Telefon">
-            </div>
+        <form id="contactForm" class="formular" method="post" novalidate>
+          <h3>Deine Kontaktanfrage</h3>
+          <p class="mail-hint">Du erhältst deine Angaben per E-Mail. Antworte darauf, um mich zu kontaktieren.</p>
+          <div class="mail-fields">
+            <label>Name<input id="name" maxlength="100" autocomplete="name" placeholder="Dein Name"></label>
+            <label>E-Mail (Pflichtfeld)<input id="email" type="email" maxlength="254" autocomplete="email" required placeholder="name@beispiel.de"></label>
+            <label>Telefon<input id="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="+49 …"></label>
+            <label>Datum und Uhrzeit<input id="date" type="datetime-local"></label>
+            <label>Alter<select id="age">
+              <option value="">Keine Angabe</option>
+              <option>unter 18</option><option>18-32</option><option>33-40</option><option>Über 40</option>
+            </select></label>
+            <label>Richtung<select id="richtung">
+              <option value="">Keine Angabe</option><option>Software</option><option>Hardware</option>
+            </select></label>
           </div>
+          <label>Nachricht<textarea id="textarea" rows="4" maxlength="3000" placeholder="Deine Nachricht oder Bewerbung"></textarea></label>
+          <p class="mail-status" role="status"></p>
+          <button type="submit" class="button2" disabled>Code anfordern</button>
+          <noscript>Bitte aktiviere JavaScript für den Versand.</noscript>
+        </form>
 
-          <div class="row">
-            <div class="col-mds-4 form-group mt-3">
-              <input type="datetime-local" name="date" class="form-control datepicker" id="date">
-            </div>
-            <div class="select-edi">
-            <div class="col-md-4 form-group mt-3">
-              <select name="age" id="age" class="form-select">
-                <option value="">-- Alter --</option>
-                <option value="unter 18">unter 18</option>
-                <option value="18-32">18-32</option>
-                <option value="Über 40">Über 40</option>
-              </select>
-              
-            </div>
-            <div class="col-md-4 form-group mt-3">
-              <select name="richtung" id="richtung" class="form-select">
-                <option value="">-- Richtung --</option>
-                <option value="Software">Software</option>
-                <option value="Hardware">Hardware</option>
-              </select>  
-              </div>
-            </div>
-          </div>
-
-          <div class="form-group mt-3">
-           <textarea class="form-control" name="message" id="textarea" rows="5" cols="55" placeholder="Nachricht (Bewerbung)"></textarea>
-           </div>
-          <div class="text-center"><button type="submit" class="button2">Senden</button></div>
-          </form>
-
-          <form id="mailVerificationForm" hidden>
-
-              <h3>E-Mail-Adresse bestätigen</h3>
-
-              <p>
-                Wir haben dir einen sechsstelligen
-                Bestätigungscode per E-Mail geschickt.
-              </p>
-
-              <label for="mailVerificationCode">Bestätigungscode</label>
-
-              <input
-                type="text"
-                id="mailVerificationCode"
-                inputmode="numeric"
-                autocomplete="one-time-code"
-                maxlength="6"
-                pattern="[0-9]{6}"
-                placeholder="000000"
-                required
-                >
-
-              <button type="submit">Bestätigen und senden</button>
-
-              <button type="button" id="cancelMailVerification">Abbrechen</button>
-
-           </form>
+        <form id="mailVerificationForm" hidden novalidate>
+          <h3>E-Mail bestätigen</h3>
+          <p class="mail-hint" id="mailTarget">Gib den sechsstelligen Code aus der E-Mail ein, die wir an <strong id="mailRecipient"></strong> geschickt haben.</p>
+          <label for="mailVerificationCode">Bestätigungscode</label>
+          <input type="text" id="mailVerificationCode" inputmode="numeric" autocomplete="one-time-code"
+                 pattern="[0-9]{6}" maxlength="6" placeholder="000000" required
+                 aria-describedby="mailTarget mailTime">
+          <p id="mailTime" class="mail-hint"></p>
+          <p class="mail-status" role="status"></p>
+          <button type="submit" class="button2">Bestätigen und senden</button>
+          <button type="button" id="cancelMailVerification">Zurück zum Formular</button>
+        </form>
       </div>
       <div>
         <img src="bilder/register.png" alt="register" class="anmeldung-img">
@@ -1017,12 +975,12 @@ END OF UPDATE
 <!-- Ende Auth-Modal-Container -->
 
 
-  <script src="script.js"></script>
+  <script src="script.js?v=mail3"></script>
   <script src="schlangenspiel/snake.js"></script>
   <script src="erde/erde-cyb.js"></script>
   <script src="register/register.js"></script>
   <script src="mousePointer/mousePointer.js"></script>
-  <script src="EmailJs/emailJs.js"></script>
+  <script src="EmailJs/emailJs.js?v=mail3"></script>
 
 </body>
 </html>

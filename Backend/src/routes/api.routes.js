@@ -88,7 +88,8 @@ export function apiRouter({
 
     if (limited) {
       return res.status(429).json({
-        error: 'Tägliches Versandlimit erreicht'
+        error: 'Tägliches Versandlimit erreicht',
+        dailyLimit: true
       });
     }
 
@@ -178,6 +179,7 @@ export function apiRouter({
       }
 
       // Formulardaten und Code vorübergehend speichern
+      const startedAt = Date.now();
       const pending = mailVerification.create({
         requestId,
         params: result.params,
@@ -223,6 +225,7 @@ export function apiRouter({
       return res.status(202).json({
         ok: true,
         verificationRequired: true,
+        expiresIn: Math.max(0, 900 - Math.ceil((Date.now() - startedAt) / 1000)),
         requestId
       });
     })
@@ -283,7 +286,8 @@ export function apiRouter({
         }
 
         return res.status(400).json({
-          error: 'Ungültiger oder abgelaufener Code'
+          error: 'Ungültiger oder abgelaufener Code',
+          retryable: confirmation.reason === 'INVALID_CODE'
         });
       }
 

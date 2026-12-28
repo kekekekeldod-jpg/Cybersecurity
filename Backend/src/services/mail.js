@@ -1,5 +1,5 @@
 import {
-  normalizeEmail,
+  isMailAddress,
   validateMailParams
 } from '../utils/validation.js';
 
@@ -44,8 +44,7 @@ export function createMailService({
   }) {
 
     if (
-      !normalizeEmail(recipient) ||
-      !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$/.test(recipient) ||
+      !isMailAddress(recipient) ||
       typeof code !== 'string' ||
       !/^\d{6}$/.test(code)
     ) {
@@ -114,7 +113,9 @@ export function createMailService({
       `Richtung: ${params.richtung}`,
       '',
       'Nachricht:',
-      params.textarea
+      params.textarea,
+      '',
+      'Um mich zu kontaktieren, antworte auf diese E-Mail.'
     ].join('\n');
 
     return send({
