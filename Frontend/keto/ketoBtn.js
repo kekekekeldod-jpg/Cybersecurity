@@ -1,5 +1,6 @@
 const ketoCountLabel = document.getElementById('dontGiveUpAreaCount');
 const ketoBtn = document.getElementById('dontGiveUpAreaBtn');
+const aktuelleDatum = String("Start-Datum: 26.12.2026");
 
 let countNumber = Number(localStorage.getItem("countNumber")) || 0;
 
@@ -27,7 +28,7 @@ ketoBtn.onclick = function() {
     swal({
     className: "swal-info",
     title: "Stopp 🥳",
-    text: `Am heutigen Tag den, ${today}, hast du schon bereits ${countNumber} Tage hinter dir. Wow, weiter so!`,
+    text: `Am heutigen Tag den, ${today}, hast du schon bereits ${countNumber} Tage hinter dir. Wow, weiter so! ${aktuelleDatum}`,
     icon: "error",
     button: "Ok",
       });
