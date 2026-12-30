@@ -462,9 +462,9 @@
       if (AreaMusic) return;
 
       
-        if (action === 'down'){
+        if (end && action === 'down'){
           
-          if (end) gameStarted = false;
+          gameStarted = false;
           return;
         }
         
