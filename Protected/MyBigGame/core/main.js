@@ -12,6 +12,10 @@ import { Score } from "../core/score.js";
 import { EnemyTwo } from "../entities/juliepietwo/enemyTwo.js";
 import { Life } from "./life.js";
 import { WinScreen } from "../ui/winScreen.js";
+import { iosSoftwareGlitch } from "../input/iponeGlitch.js";
+import { startVideo, stopVideo } from "../../videos/startVideoAuto.js";
+
+startVideo();
 
 // Fixe "Game-Welt"-Größe (logische Auflösung)
 const DESIGN_WIDTH = 3300;
@@ -111,7 +115,9 @@ window.addEventListener('load', function () {
 
         pauseBackgroundMusic() {
             if (this.isBackgroundMusicPlaying) {
-                this.backgroundMusic.pause();
+                this.backgroundMusic.p
+
+                this.input = new InputHandler();
                 this.isBackgroundMusicPlaying = false;
             }
         }
@@ -146,6 +152,9 @@ window.addEventListener('load', function () {
 
             // GAME OVER → nix mehr bewegen, optional Restart
             if (this.state === 'gameOver') {
+
+                startVideo();
+                
                 if (this.input.keys.includes('Enter')) {
                     this.restart();
                 }
@@ -162,6 +171,8 @@ window.addEventListener('load', function () {
             
             // PLAYING
             if (this.state === 'playing') {
+
+                iosSoftwareGlitch();
 
                  this.gameOverMusic.pause();
                 

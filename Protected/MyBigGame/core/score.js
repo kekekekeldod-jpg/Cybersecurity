@@ -83,5 +83,11 @@ export class Score {
         context.font = "italic small-caps 800 75px Montserrat";
         context.fillText('Gewonnen bei 300P', 18, 110);
 
+        context.fillStyle = '#790c0cff';
+        context.textAlign = 'left';
+        context.textBaseline = 'top';
+        context.font = "italic small-caps 800 75px Montserrat";
+        context.fillText('Score in Prozent: ' + percentText + '%', 18, 200);
+
     }
 }
