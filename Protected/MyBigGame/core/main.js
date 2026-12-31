@@ -12,8 +12,8 @@ import { Score } from "../core/score.js";
 import { EnemyTwo } from "../entities/juliepietwo/enemyTwo.js";
 import { Life } from "./life.js";
 import { WinScreen } from "../ui/winScreen.js";
-import { iosSoftwareGlitch } from "../input/iponeGlitch.js";
-import { startVideo, stopVideo } from "../../videos/startVideoAuto.js";
+import { iosSoftwareGlitch } from "../input/iphoneGlitch.js";
+import { startVideo } from "../../videos/startVideoAuto.js";
 
 startVideo();
 
@@ -154,7 +154,7 @@ window.addEventListener('load', function () {
             if (this.state === 'gameOver') {
 
                 startVideo();
-                
+
                 if (this.input.keys.includes('Enter')) {
                     this.restart();
                 }
