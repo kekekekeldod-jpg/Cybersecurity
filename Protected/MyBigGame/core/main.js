@@ -138,6 +138,7 @@ window.addEventListener('load', function () {
                 this.goToStart();
                 this.startMusic.play();
                 this.infoMusic.pause();
+                this.backgroundMusic.pause();
                 return;
             } 
             
