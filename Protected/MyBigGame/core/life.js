@@ -14,7 +14,8 @@ export class Life {
         this.fps = 12;
         this.frameInterval = 1 / this.fps;
         this.frameTimer = 0;
-        this.image = document.getElementById('heart');
+        this.image = document.getElementById('heartComputer');
+        this.imageHd = document.getElementById('heartSmartphone');
     }
 
     reset(){

@@ -5,7 +5,8 @@ export class WinScreen{
         this.y = 0;
         this.width = this.game.width;
         this.height = this.game.height;
-        this.image = document.getElementById('winnerImage');
+        this.image = document.getElementById('winnerImageComputer');
+        this.imageHd = document.getElementById('winnerImageSmartphone');
     }
 
     draw(context){

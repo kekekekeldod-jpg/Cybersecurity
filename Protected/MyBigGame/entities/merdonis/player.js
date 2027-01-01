@@ -7,6 +7,8 @@ export class Player {
         this.life = this.game.life;
         this.width = 500;
         this.height = 500;
+        this.frameWidth = 512;
+        this.frameHeight = 512;
 
         // Startposition merken
         this.startX = this.game.width / 2 - this.width / 2;
@@ -27,7 +29,8 @@ export class Player {
         this.maxSpeed = 1200;
 
         // Sprite / Animation
-        this.image = document.getElementById('player');
+        this.image = document.getElementById('playerMerdonisComputer');
+        this.imageHd = document.getElementById('playerMerdonisSmartphone');
         this.frameX = 0;
         this.frameY = 0;
         this.maxFrame = 0;
@@ -242,6 +245,8 @@ export class Player {
     draw(context) {
         if (!this.visible) return;
 
+        if (window.innerWidth >= 560) {
+
         context.drawImage(
             this.image,
             this.frameX * this.width,
@@ -253,7 +258,18 @@ export class Player {
             this.width,
             this.height
         );
+    } else {
+         this.imageHd,
+            this.frameX * this.frameWidth,
+            this.frameY * this.frameHeight,
+            this.frameWidth,
+            this.frameHeight,
+            this.x,
+            this.y,
+            this.width,
+            this.height
     }
+}
 
     // Bodencheck – nur als Methode, kein Name-Konflikt mehr
     isOnGround() {

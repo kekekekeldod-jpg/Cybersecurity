@@ -9,7 +9,8 @@ export class EnemyTwo {
         this.height = 500;
         this.x = 0;
         this.y = this.game.height - this.height;
-        this.image = document.getElementById('enemyTwo');
+        this.image = document.getElementById('enemyTwoComputer');
+        this.imageHd = document.getElementById('enemyTwoSmartphone');
         this.speed = 600;
 
         this.frameX = 0;

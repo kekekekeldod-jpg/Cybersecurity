@@ -13,7 +13,8 @@ export class PlayerFish {
         this.x = this.startX;
         this.y = this.startY;
 
-        this.image = document.getElementById('playerFish');
+        this.image = document.getElementById('playerCaneyFishComputer');
+        this.imageHd = document.getElementById('playerCaneyFishSmartphone');
 
         this.frameX = 0;
         this.frameY = 0;

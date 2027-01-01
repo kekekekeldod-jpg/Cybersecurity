@@ -4,7 +4,8 @@ export class Background {
         this.game = game;
         this.width = this.game.width;
         this.height = this.game.height;
-        this.image = document.getElementById('background');
+        this.image = document.getElementById('backgroundComputer');
+        this.imageHd = document.getElementById('backgroundSmartphone');
         this.x = 0;
         this.y = 0;
         this.speed = this.game.speed;

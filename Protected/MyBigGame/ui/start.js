@@ -3,7 +3,8 @@ export class Start {
         this.game = game;
         this.width = this.game.width;
         this.height = this.game.height;
-        this.image = document.getElementById('startBackground');
+        this.image = document.getElementById('startBackgroundComputer');
+        this.imageHd = document.getElementById('startBackgroundSmartphone');
         this.x = 0;
         this.y = 0;
     }

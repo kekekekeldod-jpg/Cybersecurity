@@ -3,7 +3,8 @@ export class GameOver{
         this.game = game;
         this.width = this.game.width;
         this.height = this.game.height;
-        this.image = document.getElementById('gameOverBackground');
+        this.image = document.getElementById('gameOverBackgroundComputer');
+        this.imageHd = document.getElementById('gameOverBackgroundSmartphone');
         this.x = 0;
         this.y = 0;
 

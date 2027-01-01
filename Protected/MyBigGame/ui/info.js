@@ -5,7 +5,8 @@ export class Info {
         this.height = this.game.height;
         this.x = 0;
         this.y = 0;
-        this.image = document.getElementById('infoBackground');
+        this.image = document.getElementById('infoBackgroundComputer');
+        this.imageHd = document.getElementById('infoBackgroundSmartphone');
     }
 
    draw(context){

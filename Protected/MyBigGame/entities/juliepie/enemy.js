@@ -6,7 +6,8 @@ export class Enemy {
         this.game = game;
         this.width = 500;
         this.height = 500;
-        this.image = document.getElementById('enemy');
+        this.image = document.getElementById('enemyOneComputer');
+        this.imageHd = document.getElementById('enemyOneSmartphone');
 
         this.x = this.game.width - this.width;
         this.y = this.game.height - this.height;
