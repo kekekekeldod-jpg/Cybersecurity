@@ -4,6 +4,8 @@ export class Life {
         this.player = this.game.player;
         this.frameWidth = 200;
         this.frameHeight = 100;
+        this.frameWidthHd = 100;
+        this.frameHeightHd = 50;
         this.marginLife = 50;
         this.x = this.game.width - 250;
         this.y = 0 + this.marginLife;
@@ -53,7 +55,23 @@ export class Life {
     }
 }
 
-    draw(context){
-          context.drawImage(this.image, this.frameX * this.frameWidth, this.frameY * this.frameHeight, this.frameWidth, this.frameHeight, this.x, this.y, this.frameWidth, this.frameHeight);
-    }
+draw(context) {
+    const desktop = window.innerWidth >= 560;
+
+    const image = desktop ? this.image : this.imageHd;
+    const frameWidth = desktop ? this.frameWidth : this.frameWidthHd;
+    const frameHeight = desktop ? this.frameHeight : this.frameHeightHd;
+
+    context.drawImage(
+        image,
+        this.frameX * frameWidth,
+        this.frameY * frameHeight,
+        frameWidth,
+        frameHeight,
+        this.x,
+        this.y,
+        this.frameWidth,
+        this.frameHeight
+    );
+}
  }

@@ -241,34 +241,28 @@ export class Player {
         }
     }
 
-   
-    draw(context) {
-        if (!this.visible) return;
+   draw(context) {
+    if (!this.visible) return;
 
-        if (window.innerWidth >= 560) {
+    const desktop = window.innerWidth >= 560;
 
-        context.drawImage(
-            this.image,
-            this.frameX * this.width,
-            this.frameY * this.height,
-            this.width,
-            this.height,
-            this.x,
-            this.y,
-            this.width,
-            this.height
-        );
-    } else {
-         this.imageHd,
-            this.frameX * this.frameWidth,
-            this.frameY * this.frameHeight,
-            this.frameWidth,
-            this.frameHeight,
-            this.x,
-            this.y,
-            this.width,
-            this.height
-    }
+    const image = desktop ? this.image : this.imageHd;
+
+    const frameWidth = desktop ? this.width : this.frameWidth;
+
+    const frameHeight = desktop ? this.height : this.frameHeight;
+
+    context.drawImage(
+        image,
+        this.frameX * frameWidth,
+        this.frameY * frameHeight,
+        frameWidth,
+        frameHeight,
+        this.x,
+        this.y,
+        this.width,
+        this.height
+    );
 }
 
     // Bodencheck – nur als Methode, kein Name-Konflikt mehr

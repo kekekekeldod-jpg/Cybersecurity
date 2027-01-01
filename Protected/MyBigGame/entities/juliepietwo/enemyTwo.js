@@ -7,6 +7,8 @@ export class EnemyTwo {
         this.enemy = this.game.enemy;
         this.width = 500;
         this.height = 500;
+        this.frameWidth = 512;
+        this.frameHeight =  512;
         this.x = 0;
         this.y = this.game.height - this.height;
         this.image = document.getElementById('enemyTwoComputer');
@@ -101,8 +103,27 @@ export class EnemyTwo {
     }
     }
 
-    draw(context){
-          context.drawImage(this.image, this.frameX * this.width, this.frameY * this.height, this.width, this.height, this.x, this.y, this.width, this.height);
+   draw(context) {
+  
+    const desktop = window.innerWidth >= 560;
+
+    const image = desktop ? this.image : this.imageHd;
+
+    const frameWidth = desktop ? this.width : this.frameWidth;
+
+    const frameHeight = desktop ? this.height : this.frameHeight;
+
+    context.drawImage(
+        image,
+        this.frameX * frameWidth,
+        this.frameY * frameHeight,
+        frameWidth,
+        frameHeight,
+        this.x,
+        this.y,
+        this.width,
+        this.height
+    );
 }
 
 

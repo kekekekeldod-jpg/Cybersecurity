@@ -32,18 +32,15 @@ window.addEventListener('load', function () {
     let scale = 1;  
 
     function resizeCanvas() {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        const scaleX = w / DESIGN_WIDTH;
-        const scaleY = h / DESIGN_HEIGHT;
+    const w = canvas.clientWidth;
 
-        // Kleineren Faktor nehmen, damit nichts abgeschnitten wird
-        scale = Math.min(scaleX, scaleY);
+    scale = (w / DESIGN_WIDTH) * dpr;
 
-         canvas.width = DESIGN_WIDTH * scale; 
-         canvas.height = DESIGN_HEIGHT * scale;
-    }
+    canvas.width = Math.round(DESIGN_WIDTH * scale);
+    canvas.height = Math.round(DESIGN_HEIGHT * scale);
+}
 
     resizeCanvas();
     this.window.addEventListener('resize', resizeCanvas);

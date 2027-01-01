@@ -10,7 +10,11 @@ export class Info {
     }
 
    draw(context){
-    context.drawImage(this.image, this.x, this.y, this.width, this.height);
+
+    const desktop = window.innerWidth >= 560;
+    const image = desktop ? this.image : this.imageHd;
+
+    context.drawImage(image, this.x, this.y, this.width, this.height);
 
     // Titel
     context.textAlign = 'center';

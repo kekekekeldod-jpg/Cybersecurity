@@ -24,9 +24,17 @@ export class Background {
         this.y = 0;
     }
 
-    draw(context){
-        context.drawImage(this.image, this.x, this.y, this.width, this.height);
-        // Für Endlos-Scroll:
-        context.drawImage(this.image, this.x + this.width, this.y, this.width, this.height);
-    } 
+   draw(context) {
+    const desktop = window.innerWidth >= 560;
+    const image = desktop ? this.image : this.imageHd;
+
+    context.drawImage(
+        image, this.x, this.y, this.width, this.height
+    );
+
+    // Endlos-Scroll
+    context.drawImage(
+        image, this.x + this.width, this.y, this.width, this.height
+    );
+}
 }
