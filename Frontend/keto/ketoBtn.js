@@ -1,6 +1,6 @@
 const ketoCountLabel = document.getElementById('dontGiveUpAreaCount');
 const ketoBtn = document.getElementById('dontGiveUpAreaBtn');
-const aktuellesDatum = String("Start-Datum: 26.12.2026");
+const aktuellesDatum = String("Start-Datum: 25.12.2026");
 
 let countNumber = Number(localStorage.getItem("countNumber")) || 0;
 
