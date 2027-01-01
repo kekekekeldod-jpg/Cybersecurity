@@ -9,8 +9,8 @@ Dieses Projekt dient der praktischen Anwendung meiner Kenntnisse sowie der steti
 Ich hoffe, dass euch diese Webseite gefällt.
 
 ============================================================
-UPDATE – 14.12.2026
-(Major Backend Update v2.0, Security Hardening & Frontend Optimization)
+UPDATE – 01.01.2027
+(Backend v2.0, E-Mail-Verifizierung & Merdo of Caney)
 ============================================================
 
 === Backend v2.0 – Vollständiges Architektur-Refactoring ===
@@ -39,6 +39,7 @@ UPDATE – 14.12.2026
 • Serverseitige Überprüfung von Administratorberechtigungen.
 • Geschützter Mitgliederbereich, der nur nach erfolgreicher Authentifizierung erreichbar ist.
 • Physische Trennung öffentlicher und geschützter Frontend-Dateien.
+• Auslagerung des Mitgliederbereichs in das eigenständige Verzeichnis „Protected“ außerhalb des öffentlichen Frontend-Ordners.
 • Verbesserter Schutz gegen unberechtigten Zugriff auf geschützte Ressourcen.
 • Sichere Backend-API-Struktur:
   - /auth/login
@@ -180,7 +181,15 @@ UPDATE – 14.12.2026
 • Responsive Größenanpassung und Neupositionierung des Kontaktbildes.
 • Verbesserte Abstimmung zwischen Formular und Bild auf Desktop-Systemen.
 • Proportionale Bildskalierung auf Smartphones und Tablets.
-• Erhaltung der bestehenden EmailJS- und JavaScript-Funktionalität.
+• Ablösung von EmailJS durch einen eigenen serverseitigen E-Mail-Versand mit Nodemailer und SMTP.
+• Erweiterung der Eingabevalidierung für E-Mail-Adressen und Telefonnummern.
+• Integration eines separaten Bestätigungsformulars mit sechsstelligem E-Mail-Code.
+• Weiterleitung der Kontaktanfrage nach erfolgreicher Bestätigung der E-Mail-Adresse.
+• Erweiterung der Backend-API:
+  - /api/email/send
+  - /api/email/confirm
+• Begrenzung der E-Mail-Anfragen und Protokollierung der Versandvorgänge.
+• Automatische Bereinigung abgelaufener Bestätigungscodes und Löschung der Versandprotokolle nach 14 Tagen.
 
 === Lokale Schriftarten & Ressourcen ===
 • Erhaltung der individuellen Typografie und des ursprünglichen Designkonzepts.
@@ -211,6 +220,7 @@ UPDATE – 14.12.2026
 === Keto & Persönliche Weiterentwicklung ===
 • Eigenständiger Keto-Bereich zur Dokumentation persönlicher Ziele.
 • Integration persönlicher Fortschritte und Zielsetzungen.
+• Erweiterung des Keto-Bereichs um einen Trainingsplan und einen Fortschrittstracker.
 • Erweiterung des Projekts um Inhalte außerhalb der klassischen Softwareentwicklung.
 • Verbindung technischer Weiterentwicklung mit persönlichen Herausforderungen.
 
@@ -230,6 +240,16 @@ UPDATE – 14.12.2026
 • Verwendung interaktiver Animationen und visueller Effekte.
 • Geschützter Zugriff auf ausgewählte Spiele nach erfolgreicher Anmeldung.
 • Kontinuierliche Weiterentwicklung der eigenen Spieleprogrammierung.
+
+=== Merdo of Caney – Grafik & Smartphone-Optimierung ===
+• Getrennte Bereitstellung der Spielgrafiken für Computer und Smartphones.
+• Automatische Auswahl der Bilddateien anhand der Bildschirmbreite.
+• Anpassung der Sprite-Sheets für Merdonis, den Caney-Flieger und beide bodengebundenen Gegner.
+• Verwendung von 500 × 500 Pixeln pro Frame auf dem Computer und 512 × 512 Pixeln in der Mobile-HD-Version.
+• Anpassung der animierten Lebensanzeige und der Hintergrundbilder für die einzelnen Spielbildschirme.
+• Trennung der Framegröße im Sprite-Sheet von der dargestellten Größe der Spielfiguren.
+• Dynamische Berechnung der internen Canvas-Auflösung anhand der sichtbaren Breite und der Pixeldichte des Displays.
+• Anpassung der Canvas-Breite, Seitenabstände und Rahmenstärke auf kleinen Bildschirmen.
 
 === Snake-Game Verbesserungen ===
 • Behebung früherer Audioprobleme.
@@ -270,6 +290,7 @@ UPDATE – 14.12.2026
 • HTML5
 • CSS3
 • JavaScript (ECMAScript)
+• HTML5 Canvas API
 • Node.js
 • Express.js
 • SQLite3
@@ -286,7 +307,8 @@ UPDATE – 14.12.2026
 • Oracle Cloud Infrastructure
 • Git / GitHub
 • Three.js
-• EmailJS
+• Nodemailer
+• SMTP
 • SweetAlert
 • ScrollReveal
 • Typed.js
@@ -299,7 +321,7 @@ https://fonts.google.com/
 https://fontawesome.com/
 https://scrollrevealjs.org/
 https://swiperjs.com/
-https://www.emailjs.com/
+https://nodemailer.com/
 https://threejs.org/
 https://nodejs.org/
 https://expressjs.com/
