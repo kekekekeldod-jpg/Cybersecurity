@@ -32,7 +32,10 @@ window.addEventListener('load', function () {
     let scale = 1;  
 
     function resizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(
+        Math.max(window.devicePixelRatio || 1, 2),
+        3
+    );
 
     const w = canvas.clientWidth;
 

@@ -619,13 +619,14 @@ header .header-center h2 {
 }
 
 .canvas {
-  display: block;
-  margin: clamp(1rem, 5vw, 3rem) auto;
-  width: clamp(19rem, 80vw, 50rem);
-  height: auto;
-  cursor: crosshair;
-  border: 5px solid rgba(56, 35, 4, 0.644);
+    display: block;
+    margin: clamp(1rem, 5vw, 3rem) auto;
+    width: min(100%, 50rem);
+    height: auto;
+    cursor: crosshair;
+    border: 5px solid rgba(56, 35, 4, 0.644);
 }
+
 
 .keys {
   font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
@@ -864,7 +865,6 @@ header .header-center h2 {
   -webkit-backdrop-filter: blur(2px);
 }
 
-
 @media (max-width:576px) {
   
    .all-footer{
@@ -954,6 +954,15 @@ header .header-center h2 {
  margin-top: 80px;
  font-size: 9px;
 }
+
+ .game-section {
+        padding-inline: 8px;
+    }
+
+    .canvas {
+        width: 100%;
+        border-width: 2px;
+    }
 }
 
 @media (max-height: 576px) and (orientation: landscape) {
