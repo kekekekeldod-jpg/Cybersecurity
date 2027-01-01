@@ -129,6 +129,7 @@ window.addEventListener('load', function () {
                 this.infoScreen();
                 this.infoMusic.play();
                 this.startMusic.pause();
+                this.backgroundMusic.pause();
                 return;
             }
 
